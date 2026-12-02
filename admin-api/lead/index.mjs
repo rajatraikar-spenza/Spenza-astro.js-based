@@ -8,8 +8,12 @@
 //   3. emails the sales alert, and the client reply where the form has one (Amazon SES, DKIM-signed)
 //   4. sends the lead_created event to OpenAI's Conversions API
 //
-// Suspected spam (see spam.mjs) is quarantined, never dropped: steps 1-2 as normal, a tagged
-// alert in step 3, and no client reply or conversion event.
+// Suspected spam (see spam.mjs) is quarantined, never dropped: it is archived under spam/ (which
+// the bucket expires after 15 days) and filed in HubSpot's "Spam Submissions" form, and it sends
+// no client reply and no conversion event. It sends no alert either while SPAM_ALERT=0.
+// That form is replaced every 15 days by admin-api/spam-rotate, which is how its submissions are
+// cleared: HubSpot has no API for deleting a submission, only for deleting a form. The current
+// form's guid is read from SSM, so a rotation never needs this function redeployed.
 //
 // An AWS Lambda behind a Function URL; Node 22; the AWS SDK v3 ships in the runtime, nothing to bundle.
 //
@@ -23,7 +27,9 @@
 //   SEND_OAI            "1" to send the conversion event (needs OAI_CAPI_KEY)
 //   OAI_CAPI_KEY, OAI_PIXEL_ID, OAI_VALIDATE_ONLY
 //   ALLOWED_ORIGINS     comma list, default the spenza.com origins
+//   SPAM_ALERT          "0" sends no email at all for suspected spam (it goes to HubSpot instead)
 //   SPAM_ALERT_TO       comma list for suspected-spam alerts; unset sends them to the usual recipients
+//   SPAM_FORM_PARAM     SSM parameter holding the "Spam Submissions" form guid; unset files nothing in HubSpot
 //   SPAM_FILTER         "0" turns the quarantine off
 //   SPAM_REQUIRE_TIMER  "1" also quarantines a lead that arrives without the page's fill-time stamp
 import { createHash, randomUUID } from 'node:crypto';
@@ -38,8 +44,8 @@ const REPLIES = JSON.parse(readFileSync(new URL('./replies.json', import.meta.ur
 let clients;
 async function sdk() {
   if (clients) return clients;
-  const [ses, s3, ddb] = await Promise.all([import('@aws-sdk/client-sesv2'), import('@aws-sdk/client-s3'), import('@aws-sdk/client-dynamodb')]);
-  clients = { ses, s3, ddb, sesC: new ses.SESv2Client({}), s3C: new s3.S3Client({}), ddbC: new ddb.DynamoDBClient({}) };
+  const [ses, s3, ddb, ssm] = await Promise.all([import('@aws-sdk/client-sesv2'), import('@aws-sdk/client-s3'), import('@aws-sdk/client-dynamodb'), import('@aws-sdk/client-ssm')]);
+  clients = { ses, s3, ddb, ssm, sesC: new ses.SESv2Client({}), s3C: new s3.S3Client({}), ddbC: new ddb.DynamoDBClient({}), ssmC: new ssm.SSMClient({}) };
   return clients;
 }
 
@@ -47,6 +53,7 @@ export const deps = {
   async sendEmail(params) { const c = await sdk(); return c.sesC.send(new c.ses.SendEmailCommand(params)); },
   async putObject(params) { const c = await sdk(); return c.s3C.send(new c.s3.PutObjectCommand(params)); },
   async bump(params) { const c = await sdk(); return c.ddbC.send(new c.ddb.UpdateItemCommand(params)); },
+  async getParameter(name) { const c = await sdk(); return (await c.ssmC.send(new c.ssm.GetParameterCommand({ Name: name }))).Parameter?.Value ?? ''; },
   fetch: (...a) => fetch(...a),
   now: () => Date.now(),
 };
@@ -59,6 +66,8 @@ const FIELD_KEY = /^input_\d+([._]\d+)?$/;
 const UUID_RE = /^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/;
 const OBREF_RE = /^[0-9a-f]{8}-[0-9a-f]{4}-4[0-9a-f]{3}-[89ab][0-9a-f]{3}-[0-9a-f]{12}$/;
 const HUBSPOT_PORTAL = '25414858';
+const HS_SUBMIT = `https://api-eu1.hsforms.com/submissions/v3/integration/submit/${HUBSPOT_PORTAL}/`;
+const GUID_TTL_MS = 5 * 60 * 1000;
 
 const esc = s => String(s ?? '').replace(/[&<>"']/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
 const list = s => String(s || '').split(',').map(x => x.trim()).filter(Boolean);
@@ -207,6 +216,54 @@ async function sendOai(env, { formId, fields, meta, ip, agent, when }) {
   return 'sent';
 }
 
+// The current "Spam Submissions" form, cached in the warm Lambda for five minutes.
+let spamForm = { guid: '', until: 0 };
+export const resetSpamFormCache = () => { spamForm = { guid: '', until: 0 }; };
+
+async function spamFormGuid(env, fresh = false) {
+  if (!fresh && spamForm.guid && deps.now() < spamForm.until) return spamForm.guid;
+  const guid = String(await deps.getParameter(env.SPAM_FORM_PARAM)).trim();
+  if (!/^[0-9a-f-]{36}$/.test(guid)) throw new Error(`no form guid in ${env.SPAM_FORM_PARAM}`);
+  spamForm = { guid, until: deps.now() + GUID_TTL_MS };
+  return guid;
+}
+
+/** One readable block per spam submission; its first line is what HubSpot's submissions list shows. */
+export function spamSummary(formId, fields, meta, record, entryKey, spam) {
+  const answers = Object.entries(fields).filter(([, v]) => String(v).trim())
+    .map(([k, v]) => `  ${labelFor(formId, k)}: ${String(v).replace(/\s+/g, ' ').slice(0, 500)}`);
+  return [
+    `${emailOf(formId, fields) || '(no email)'} · ${FORMS[formId].title} · ${spam.join('+')}`,
+    '',
+    `Why flagged: ${spam.map(r => SPAM_REASONS[r] ?? r).join('; ')}`,
+    `Form: ${FORMS[formId].title} (form ${formId})`,
+    `Page: ${record.sourceUrl}`,
+    `Submitted: ${new Date(record.receivedAt).toUTCString()}`,
+    `IP: ${record.ip || 'unknown'}`,
+    `Browser: ${record.userAgent || 'unknown'}`,
+    'Answers:', ...answers,
+    `Archive: ${entryKey} (deleted after 15 days)`,
+  ].join('\n').slice(0, 60000);
+}
+
+/** File a suspected spam submission in HubSpot. No email field, so HubSpot creates no contact. */
+async function sendSpamToHubSpot(env, { text, pageUri, pageName }) {
+  const post = guid => deps.fetch(HS_SUBMIT + guid, {
+    method: 'POST', headers: { 'content-type': 'application/json' },
+    body: JSON.stringify({ fields: [{ objectTypeId: '0-1', name: 'message', value: text }], context: { pageUri, pageName: pageName.slice(0, 200) } }),
+    signal: AbortSignal.timeout(5000),
+  });
+  const cached = await spamFormGuid(env);
+  let res = await post(cached);
+  if (!res.ok) {
+    // The form may have just been rotated out from under the cache: look again, once.
+    const current = await spamFormGuid(env, true);
+    if (current !== cached) res = await post(current);
+  }
+  if (!res.ok) throw new Error(`HubSpot rejected it (${res.status}): ${(await res.text()).slice(0, 300)}`);
+  return 'ok';
+}
+
 export async function handler(event, _ctx, envOrCallback) {
   // Lambda's Node runtime passes a callback as the third argument; only a plain object is a test's environment.
   const env = envOrCallback && typeof envOrCallback === 'object' ? envOrCallback : process.env;
@@ -226,11 +283,11 @@ export async function handler(event, _ctx, envOrCallback) {
   const when = deps.now();
   const d = new Date(when);
   const id = `${when}-${randomUUID().slice(0, 8)}`;
-  const entryKey = `leads/${d.toISOString().slice(0, 10).replace(/-/g, '/')}/form-${form}-${id}.json`;
-  const agent = event.headers?.['user-agent'] || '';
   const spam = await spamReasons({ formId: form, fields, ip, trap, meta }, env, deps);
   const quarantined = spam.length > 0;
-  const result = { archive: 'skipped', alert: 'skipped', reply: 'skipped', oai: 'skipped', ...(quarantined && { spam: spam.join('+') }) };
+  const entryKey = `${quarantined ? 'spam' : 'leads'}/${d.toISOString().slice(0, 10).replace(/-/g, '/')}/form-${form}-${id}.json`;
+  const agent = event.headers?.['user-agent'] || '';
+  const result = { archive: 'skipped', alert: 'skipped', reply: 'skipped', oai: 'skipped', ...(quarantined && { spam: spam.join('+'), hubspot: 'skipped' }) };
 
   const record = {
     id, form: Number(form), formTitle: FORMS[form].title, receivedAt: d.toISOString(),
@@ -245,10 +302,17 @@ export async function handler(event, _ctx, envOrCallback) {
       Bucket: env.ARCHIVE_BUCKET, Key: entryKey, Body: JSON.stringify(record, null, 1), ContentType: 'application/json', ServerSideEncryption: 'AES256',
     }).then(() => { result.archive = 'ok'; }).catch(err => { result.archive = 'failed'; console.error('[lead] archive failed', err.name, err.message); }));
   }
-  const alert = alertEmail(form, fields, meta, entryKey, when, spam);
-  const alertTo = (quarantined && list(env.SPAM_ALERT_TO).length ? env.SPAM_ALERT_TO : null) ?? FORMS[form].alertTo ?? env.ALERT_TO;
-  jobs.push(sendMail(env, { from: env.ALERT_FROM, to: alertTo, ...alert })
-    .then(() => { result.alert = 'ok'; }).catch(err => { result.alert = 'failed'; console.error('[lead] alert failed', err.name, err.message); }));
+  if (!(quarantined && env.SPAM_ALERT === '0')) {
+    const alert = alertEmail(form, fields, meta, entryKey, when, spam);
+    const alertTo = (quarantined && list(env.SPAM_ALERT_TO).length ? env.SPAM_ALERT_TO : null) ?? FORMS[form].alertTo ?? env.ALERT_TO;
+    jobs.push(sendMail(env, { from: env.ALERT_FROM, to: alertTo, ...alert })
+      .then(() => { result.alert = 'ok'; }).catch(err => { result.alert = 'failed'; console.error('[lead] alert failed', err.name, err.message); }));
+  }
+  if (quarantined && env.SPAM_FORM_PARAM) {
+    const text = spamSummary(form, fields, meta, record, entryKey, spam);
+    jobs.push(sendSpamToHubSpot(env, { text, pageUri: record.sourceUrl, pageName: record.pageTitle || FORMS[form].title })
+      .then(r => { result.hubspot = r; }).catch(err => { result.hubspot = 'failed'; console.error('[lead] spam to hubspot failed', err.message); }));
+  }
 
   const reply = !quarantined && (env.SEND_CLIENT_REPLY === '1' || FORMS[form].alwaysReply) ? replyFor(form, fields) : null;
   const to = emailOf(form, fields);
@@ -265,6 +329,7 @@ export async function handler(event, _ctx, envOrCallback) {
   console.log('[lead]', JSON.stringify({ id, form, ...result }));
   // The alert is the thing sales cannot do without; the archive is the safety copy. If neither
   // got out, say so, so the browser logs it. HubSpot already has the contact either way.
-  if (result.alert !== 'ok' && result.archive !== 'ok') return respond(502, { ok: false, error: 'delivery_failed' }, origin, env);
+  // A quarantined lead counts as delivered once HubSpot has it, since it may send no alert at all.
+  if (result.alert !== 'ok' && result.archive !== 'ok' && result.hubspot !== 'ok') return respond(502, { ok: false, error: 'delivery_failed' }, origin, env);
   return respond(200, { ok: true, id }, origin, env);
 }
