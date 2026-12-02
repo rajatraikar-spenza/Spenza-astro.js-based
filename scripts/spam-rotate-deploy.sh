@@ -9,8 +9,9 @@
 # The token needs only the `forms` scope. It is stored as an SSM SecureString and never in the
 # repo or the function's environment; re-running without it keeps the stored one.
 #
-# First run: if no form guid is stored yet, pass SPAM_FORM_GUID=<an existing Spam Submissions form>
-# or the script runs the job once to create one.
+# Creating the schedule makes EventBridge run the job once straight away (a rate schedule with no
+# start date fires on creation), so a first deploy performs a real swap within seconds and every
+# 15 days after that. Updating an existing schedule does not restart that clock.
 set -euo pipefail
 
 FUNCTION="${FUNCTION_NAME:-spenza-spam-rotate}"
