@@ -2,7 +2,8 @@
 // the archive, the alert, the conversion event, and that nothing outside the allowlist gets in.
 import test from 'node:test';
 import assert from 'node:assert/strict';
-import { handler, deps, parseBody, validate, replyFor, alertEmail } from '../admin-api/lead/index.mjs';
+import { handler, deps, parseBody, validate, replyFor, alertEmail, resetSpamFormCache } from '../admin-api/lead/index.mjs';
+import * as rotate from '../admin-api/spam-rotate/index.mjs';
 import { looksRandom, resetTorCache } from '../admin-api/lead/spam.mjs';
 
 const TOR_IP = '185.220.101.20';
@@ -14,10 +15,15 @@ const env = {
   SEND_CLIENT_REPLY: '1', SEND_OAI: '1', OAI_CAPI_KEY: 'k', ALLOWED_ORIGINS: 'https://spenza.com',
 };
 const UUID = '123e4567-e89b-42d3-a456-426614174000';
+const SPAM_GUID = '640e7759-a254-4539-bad8-e2df5463f9c5';
+const NEW_GUID = '11111111-2222-4333-8444-555555555555';
+const quiet = { ...env, SPAM_ALERT: '0', SPAM_FORM_PARAM: '/spenza/lead/spam-form-guid' };
 
 function harness(over = {}) {
-  const calls = { mail: [], put: [], oai: [], tor: 0 };
+  const calls = { mail: [], put: [], oai: [], tor: 0, hs: [], ssm: 0 };
   resetTorCache();
+  resetSpamFormCache();
+  deps.getParameter = async () => { calls.ssm++; return typeof over.guid === 'function' ? over.guid(calls.ssm) : over.guid ?? SPAM_GUID; };
   deps.now = () => Date.UTC(2026, 10, 17, 9, 30);
   deps.sendEmail = async p => { if (over.mailFails) throw new Error('ses down'); calls.mail.push(p); };
   deps.putObject = async p => { if (over.putFails) throw new Error('s3 down'); calls.put.push(p); };
@@ -27,6 +33,12 @@ function harness(over = {}) {
       calls.tor++;
       if (over.torFails) throw new Error('timeout');
       return { ok: true, status: 200, text: async () => over.torList ?? TOR_LIST };
+    }
+    if (url.includes('hsforms.com')) {
+      const guid = url.split('/').at(-1);
+      calls.hs.push({ guid, body: JSON.parse(init.body) });
+      const ok = !over.hsRejects?.includes(guid);
+      return { ok, status: ok ? 200 : 404, text: async () => (ok ? '{}' : 'form not found') };
     }
     calls.oai.push({ url, body: JSON.parse(init.body), auth: init.headers.authorization }); return { ok: true, text: async () => '' };
   };
@@ -162,6 +174,7 @@ async function assertQuarantined(c, res, reasons) {
   assert.equal(JSON.parse(res.body).ok, true);
   assert.ok(!res.body.includes('spam'), 'the sender must not learn it was flagged');
   assert.equal(c.put.length, 1);
+  assert.match(c.put[0].Key, /^spam\/2026\/11\/17\/form-/, 'kept apart from real leads, so the bucket can expire it');
   assert.deepEqual(JSON.parse(c.put[0].Body).spam, { quarantined: true, reasons });
   assert.equal(c.mail.length, 1, 'the alert only, no client reply');
   assert.match(c.mail[0].Content.Simple.Subject.Data, /^\[Suspected spam\] New submission from /);
@@ -227,6 +240,117 @@ test('SPAM_ALERT_TO reroutes only suspected alerts; SPAM_FILTER=0 turns the quar
 test('a quarantined lead that could be neither alerted nor archived still reports the failure', async () => {
   harness({ mailFails: true, putFails: true });
   assert.equal((await handler(post(popup, { ip: TOR_IP }), null, env)).statusCode, 502);
+});
+
+// ---- spam to HubSpot, no email (SPAM_ALERT=0 + SPAM_FORM_PARAM) ----
+
+test('SPAM_ALERT=0: suspected spam emails nobody and is filed in the Spam Submissions form', async () => {
+  const c = harness();
+  const res = await handler(post({ ...popup, spenza_source_url: 'https://spenza.com/pricing/', spenza_page_title: 'Pricing' }, { ip: TOR_IP }), null, quiet);
+  assert.equal(res.statusCode, 200);
+  assert.ok(!res.body.includes('spam'));
+  assert.equal(c.mail.length, 0, 'no alert, no reply');
+  assert.equal(c.oai.length, 0);
+  assert.match(c.put[0].Key, /^spam\//);
+  assert.equal(c.hs.length, 1);
+  assert.equal(c.hs[0].guid, SPAM_GUID);
+  const { fields, context } = c.hs[0].body;
+  assert.deepEqual(fields.map(f => f.name), ['message'], 'no email field, so HubSpot creates no contact');
+  assert.match(fields[0].value, /^a@b\.co · Get Started popup · tor\n/);
+  assert.match(fields[0].value, /Why flagged: sent through Tor/);
+  assert.match(fields[0].value, /Phone: 9280985505/);
+  assert.match(fields[0].value, /Archive: spam\/2026\/11\/17\/form-15-/);
+  assert.deepEqual(context, { pageUri: 'https://spenza.com/pricing/', pageName: 'Pricing' });
+});
+
+test('SPAM_ALERT=0 leaves real leads alone: alerted, replied to, never sent to the spam form', async () => {
+  const c = harness();
+  await handler(post(popup), null, quiet);
+  assert.equal(c.mail.length, 2);
+  assert.equal(c.oai.length, 1);
+  assert.equal(c.hs.length, 0);
+  assert.match(c.put[0].Key, /^leads\//);
+});
+
+test('the form guid is cached; a rejected submission re-reads it once and follows a rotation', async () => {
+  let c = harness();
+  await handler(post(popup, { ip: TOR_IP }), null, quiet);
+  await handler(post(popup, { ip: TOR_IP }), null, quiet);
+  assert.equal(c.ssm, 1);
+  // Rotated: the cached form is gone, SSM now names the new one.
+  c = harness({ guid: n => (n === 1 ? SPAM_GUID : NEW_GUID), hsRejects: [SPAM_GUID] });
+  assert.equal((await handler(post(popup, { ip: TOR_IP }), null, quiet)).statusCode, 200);
+  assert.deepEqual(c.hs.map(h => h.guid), [SPAM_GUID, NEW_GUID]);
+});
+
+test('HubSpot down: spam is still archived, still emails nobody, and the visitor sees success', async () => {
+  const c = harness({ hsRejects: [SPAM_GUID] });
+  assert.equal((await handler(post(popup, { ip: TOR_IP }), null, quiet)).statusCode, 200);
+  assert.equal(c.mail.length, 0);
+  assert.equal(c.put.length, 1);
+});
+
+test('spam that reaches HubSpot counts as delivered even if the archive fails', async () => {
+  harness({ putFails: true });
+  assert.equal((await handler(post(popup, { ip: TOR_IP }), null, quiet)).statusCode, 200);
+  harness({ putFails: true, hsRejects: [SPAM_GUID] });
+  assert.equal((await handler(post(popup, { ip: TOR_IP }), null, quiet)).statusCode, 502);
+});
+
+// ---- the 15-day swap (admin-api/spam-rotate) ----
+
+function rotateHarness({ forms = [], createFails = false, putFails = false } = {}) {
+  const calls = { created: 0, deleted: [], put: [] };
+  rotate.deps.now = () => Date.UTC(2026, 11, 2);
+  rotate.deps.getParameter = async () => 'pat-eu1-test';
+  rotate.deps.putParameter = async (n, v) => { if (putFails) throw new Error('ssm down'); calls.put.push([n, v]); };
+  rotate.deps.fetch = async (url, init = {}) => {
+    const method = init.method || 'GET';
+    if (method === 'GET') return { ok: true, status: 200, json: async () => ({ results: forms }) };
+    if (method === 'POST') {
+      if (createFails) return { ok: false, status: 400, text: async () => 'bad' };
+      calls.created++;
+      calls.body = JSON.parse(init.body);
+      return { ok: true, status: 201, json: async () => ({ id: NEW_GUID }) };
+    }
+    calls.deleted.push(url.split('/').at(-1));
+    return { ok: true, status: 204, json: async () => null };
+  };
+  return calls;
+}
+const renv = { TOKEN_PARAM: '/t', GUID_PARAM: '/g' };
+
+test('rotate: creates a new form, points the lead endpoint at it, then deletes only the old Spam Submissions forms', async () => {
+  const c = rotateHarness({ forms: [
+    { id: SPAM_GUID, name: 'Spam Submissions' },
+    { id: 'aaaaaaaa-0000-4000-8000-000000000000', name: 'Contact Us Page - Spenza' },
+    { id: 'bbbbbbbb-0000-4000-8000-000000000000', name: 'Spam Submissions (old)' },
+  ] });
+  const out = await rotate.handler({}, null, renv);
+  assert.equal(c.created, 1);
+  assert.deepEqual(c.put, [['/g', NEW_GUID]]);
+  assert.deepEqual(c.deleted, [SPAM_GUID]);
+  assert.deepEqual(out, { created: NEW_GUID, deleted: [SPAM_GUID], failed: [] });
+  const fields = c.body.fieldGroups.flatMap(g => g.fields);
+  assert.ok(!fields.some(f => f.name === 'email'), 'no email field, so no contacts');
+  assert.deepEqual(c.body.configuration.notifyRecipients, [], 'nobody is notified');
+  assert.equal(c.body.name, 'Spam Submissions');
+});
+
+test('rotate: if the new form or the pointer cannot be made, nothing is deleted', async () => {
+  for (const over of [{ createFails: true }, { putFails: true }]) {
+    const c = rotateHarness({ forms: [{ id: SPAM_GUID, name: 'Spam Submissions' }], ...over });
+    await assert.rejects(rotate.handler({}, null, renv));
+    assert.deepEqual(c.deleted, []);
+  }
+});
+
+test('rotate: DRY_RUN changes nothing', async () => {
+  const c = rotateHarness({ forms: [{ id: SPAM_GUID, name: 'Spam Submissions' }] });
+  const out = await rotate.handler({}, null, { ...renv, DRY_RUN: '1' });
+  assert.deepEqual(out, { dryRun: true, wouldDelete: [SPAM_GUID] });
+  assert.equal(c.created, 0);
+  assert.deepEqual(c.deleted, []);
 });
 
 test('Guest Postings from Tor: no automatic thank-you', async () => {
