@@ -219,6 +219,15 @@ function gone() {
   };
 }
 
+/**
+ * Where a table entry sends the visitor. A path takes the \`origin\` prefix; a
+ * full URL on another host is already complete, and prefixing it would build
+ * \`https://spenza.comhttps://docs.spenza.com/\` for a www request.
+ */
+function at(origin, to) {
+  return to.charAt(0) === '/' ? origin + to : to;
+}
+
 function redirect(to) {
   return {
     statusCode: 301,
@@ -286,7 +295,7 @@ async function handler(event) {
   if (HS[hx(key)]) {
     try {
       var rt = await kvs.get(key);
-      if (rt) return redirect(origin + rt + qs);
+      if (rt) return redirect(at(origin, rt) + qs);
     } catch (e) {
       // A false positive of the filter: no such key. Carry on to the origin.
     }
@@ -303,7 +312,7 @@ async function handler(event) {
       key.lastIndexOf('blog/page/', 0) !== 0) {
     try {
       var to = await kvs.get(key);
-      if (to) return redirect(origin + to + qs);
+      if (to) return redirect(at(origin, to) + qs);
     } catch (e) {
       // Not in the store, or the store is unreachable. Fall through and let the
       // origin answer rather than failing the request.
