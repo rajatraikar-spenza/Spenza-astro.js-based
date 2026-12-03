@@ -514,6 +514,39 @@ export const SITE_REDIRECTS = {
   '/connectivity-management-api/': '/iot-solutions/',
   '/mobile-plans-for-business-marketplace/': '/voice-observability-solution/',
 
+  /**
+   * Search Console, Not found (404), data to 27 Nov 2026: old URLs Google
+   * still requests that had no redirect.
+   */
+  '/mvno/how-mvnos-make-money/': '/mvno/mvno-revenue-models/',
+  '/mvno/launch-your-us-mvno-now/': '/mvno/launch-mvno-us-guide/',
+  '/blog/launch-your-us-mvno-now/': '/mvno/launch-mvno-us-guide/',
+  '/mvno/how-to-set-up-mvno-2025-guide/': '/mvno/launch-mvno-us-guide/',
+  '/esim/launching-branded-esim-marketplace-2025/': '/esim/how-to-start-travel-esim-business/',
+  '/mvno/mno-vs-mvno/': '/mvno/mno-mvno-mvne-mvna-roles/',
+  '/dr-telecom/mvne-explained/': '/mvno/mno-mvno-mvne-mvna-roles/',
+  '/mvno/mvno-types-a-comprehensive-guide-to-understanding-them/': '/mvno/mvno-types/',
+  '/blog/the-best-iot-events-to-look-out-for-in-2025/': '/telecom/must-attend-iot-and-mvno-events-in-2026/',
+  '/blog/top-iot-esim-providers-2025-compare-choose/': '/esim/iot-esim-providers/',
+  '/blog/how-to-choose-the-right-network-for-your-mvno/': '/mvno/mvno-network-selection/',
+  '/telecom/cellular-identifiers-decoded/': '/telecom/cellular-identifiers-iccid-imsi-imei-eid-msisdn-tac-guide/',
+  '/dr-telecom/skype-vs-zoom-vs-teams-comparison/': '/telecom/skype-vs-zoom-vs-teams-comparison/',
+  '/dr-telecom/skype-vs-zoom-vs-teams-2025-comparison/': '/telecom/skype-vs-zoom-vs-teams-comparison/',
+  '/blog/skype-for-business-is-retired-what-are-your-best-options-now/': '/telecom/port-skype-number/',
+  '/blog/google-fi-5g-review-2025/': '/mvno/google-fi/',
+  '/about-us-v2/': '/about-us/',
+  '/contact-us-page-2/': '/contact-us/',
+  '/blogs/': '/blog/',
+  '/docs/': 'https://docs.spenza.com/',
+  // The CRM voice landing page lives on its own subdomain.
+  '/crm-voice/': 'https://crm.spenza.com/',
+  // Old landing pages, matched on what their archived copies were about.
+  '/grow-your-esim-subscription-business-launch-scale-and-succeed-like-a-pro-mvno-with-spenza/': '/mvne/',
+  '/revolutionize-the-end-user-connectivity-experience-and-get-real-time-optimization-for-your-wireless-spends/': '/controlhub/',
+  '/spenza-vs-gigs/': '/mvne/',
+  '/product/': '/',
+  '/mobile-service-field-team-engineers/': '/controlhub/',
+  '/business-mobile-service-procurement/': '/controlhub/',
 };
 
 /**
