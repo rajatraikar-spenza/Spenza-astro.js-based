@@ -35,7 +35,8 @@ export const PAGE_GROUPS = [
     title: 'Plans and pricing',
     blurb: 'Data plans, roaming packs and travel eSIMs.',
     pages: [
-      ['/travel-esim/', 'Travel eSIM'],
+      // travel-esim hidden: restore with the page.
+      // ['/travel-esim/', 'Travel eSIM'],
     ],
   },
   {

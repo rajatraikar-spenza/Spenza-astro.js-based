@@ -43,18 +43,20 @@ import '../../styles/who-uses.css';
           <span class="sz-uc__tab-text"><span class="sz-uc__tab-name">MSPs &amp; resellers</span><span class="sz-uc__tab-line">Your brand, every reseller.</span></span>
           <svg class="sz-uc__tab-arrow" width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 12h14"/><path d="M13 6l6 6-6 6"/></svg>
         </button>
+        {/* travel-esim hidden: restore with the page, and renumber the tabs after it back to 05 and 06.
         <button type="button" class="sz-uc__tab" role="tab" id="sz-uc-tab-4" aria-controls="sz-uc-panel-4" aria-selected="false" tabindex="-1">
           <span class="sz-uc__tab-num">04</span>
           <span class="sz-uc__tab-text"><span class="sz-uc__tab-name">Travel eSIM</span><span class="sz-uc__tab-line">Roaming meets local rates.</span></span>
           <svg class="sz-uc__tab-arrow" width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 12h14"/><path d="M13 6l6 6-6 6"/></svg>
         </button>
+        */}
         <button type="button" class="sz-uc__tab" role="tab" id="sz-uc-tab-5" aria-controls="sz-uc-panel-5" aria-selected="false" tabindex="-1">
-          <span class="sz-uc__tab-num">05</span>
+          <span class="sz-uc__tab-num">04</span>
           <span class="sz-uc__tab-text"><span class="sz-uc__tab-name">Voice AI agents</span><span class="sz-uc__tab-line">Real numbers for real calls.</span></span>
           <svg class="sz-uc__tab-arrow" width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 12h14"/><path d="M13 6l6 6-6 6"/></svg>
         </button>
         <button type="button" class="sz-uc__tab" role="tab" id="sz-uc-tab-6" aria-controls="sz-uc-panel-6" aria-selected="false" tabindex="-1">
-          <span class="sz-uc__tab-num">06</span>
+          <span class="sz-uc__tab-num">05</span>
           <span class="sz-uc__tab-text"><span class="sz-uc__tab-name">VoIP &amp; CPaaS</span><span class="sz-uc__tab-line">Know when calls don't land.</span></span>
           <svg class="sz-uc__tab-arrow" width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 12h14"/><path d="M13 6l6 6-6 6"/></svg>
         </button>
@@ -65,7 +67,7 @@ import '../../styles/who-uses.css';
 
         <!-- 01 IoT & device fleets -->
         <div class="sz-uc__panel" role="tabpanel" id="sz-uc-panel-1" aria-labelledby="sz-uc-tab-1" tabindex="0">
-          <div class="sz-uc__meta"><span class="sz-uc__meta-cat">IoT &amp; device fleets</span><span class="sz-uc__meta-count">01 / 06</span></div>
+          <div class="sz-uc__meta"><span class="sz-uc__meta-cat">IoT &amp; device fleets</span><span class="sz-uc__meta-count">01 / 05</span></div>
           <div class="sz-uc__visual" aria-hidden="true">
             <div class="sz-ui">
               <div class="sz-row"><span class="sz-strong">Fleet overview</span><span class="sz-live"><span class="sz-dot"></span>live</span></div>
@@ -98,7 +100,7 @@ import '../../styles/who-uses.css';
 
         <!-- 02 Connected devices -->
         <div class="sz-uc__panel" role="tabpanel" id="sz-uc-panel-2" aria-labelledby="sz-uc-tab-2" tabindex="0" hidden>
-          <div class="sz-uc__meta"><span class="sz-uc__meta-cat">Connected devices</span><span class="sz-uc__meta-count">02 / 06</span></div>
+          <div class="sz-uc__meta"><span class="sz-uc__meta-cat">Connected devices</span><span class="sz-uc__meta-count">02 / 05</span></div>
           <div class="sz-uc__visual" aria-hidden="true">
             <div class="sz-ui sz-ui--narrow">
               <div class="sz-row" style="justify-content: flex-start; gap: 14px">
@@ -134,7 +136,7 @@ import '../../styles/who-uses.css';
 
         <!-- 03 MSPs & resellers -->
         <div class="sz-uc__panel" role="tabpanel" id="sz-uc-panel-3" aria-labelledby="sz-uc-tab-3" tabindex="0" hidden>
-          <div class="sz-uc__meta"><span class="sz-uc__meta-cat">MSPs &amp; resellers</span><span class="sz-uc__meta-count">03 / 06</span></div>
+          <div class="sz-uc__meta"><span class="sz-uc__meta-cat">MSPs &amp; resellers</span><span class="sz-uc__meta-count">03 / 05</span></div>
           <div class="sz-uc__visual" aria-hidden="true">
             <div class="sz-ui">
               <div class="sz-row"><span class="sz-strong">Reseller network</span><span class="sz-small">parent-child billing</span></div>
@@ -164,7 +166,8 @@ import '../../styles/who-uses.css';
           </div>
         </div>
 
-        <!-- 04 Travel eSIM -->
+        {/* travel-esim hidden: restore with the page.
+        04 Travel eSIM
         <div class="sz-uc__panel" role="tabpanel" id="sz-uc-panel-4" aria-labelledby="sz-uc-tab-4" tabindex="0" hidden>
           <div class="sz-uc__meta"><span class="sz-uc__meta-cat">Travel eSIM</span><span class="sz-uc__meta-count">04 / 06</span></div>
           <div class="sz-uc__visual" aria-hidden="true">
@@ -192,10 +195,11 @@ import '../../styles/who-uses.css';
             </a>
           </div>
         </div>
+        */}
 
         <!-- 05 Voice AI agents -->
         <div class="sz-uc__panel" role="tabpanel" id="sz-uc-panel-5" aria-labelledby="sz-uc-tab-5" tabindex="0" hidden>
-          <div class="sz-uc__meta"><span class="sz-uc__meta-cat">Voice AI agents</span><span class="sz-uc__meta-count">05 / 06</span></div>
+          <div class="sz-uc__meta"><span class="sz-uc__meta-cat">Voice AI agents</span><span class="sz-uc__meta-count">04 / 05</span></div>
           <div class="sz-uc__visual" aria-hidden="true">
             <div class="sz-ui sz-ui--narrow sz-ui--center">
               <div class="sz-rings">
@@ -226,7 +230,7 @@ import '../../styles/who-uses.css';
 
         <!-- 06 VoIP & CPaaS -->
         <div class="sz-uc__panel" role="tabpanel" id="sz-uc-panel-6" aria-labelledby="sz-uc-tab-6" tabindex="0" hidden>
-          <div class="sz-uc__meta"><span class="sz-uc__meta-cat">VoIP &amp; CPaaS</span><span class="sz-uc__meta-count">06 / 06</span></div>
+          <div class="sz-uc__meta"><span class="sz-uc__meta-cat">VoIP &amp; CPaaS</span><span class="sz-uc__meta-count">05 / 05</span></div>
           <div class="sz-uc__visual" aria-hidden="true">
             <div class="sz-ui">
               <div class="sz-row sz-small"><span>outbound test · 3 carriers</span><span style="display: inline-flex; align-items: center; gap: 6px"><span class="sz-dot"></span>2 min ago</span></div>
