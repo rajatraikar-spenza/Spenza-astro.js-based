@@ -566,6 +566,20 @@ export const SITE_REDIRECTS = {
  * another host. That is the shape Google's "deceptive pages: trick visitors into
  * sharing personal info or downloading software" describes.
  */
+/**
+ * Temporary redirects, answered 302 rather than 301.
+ *
+ * For pages taken down for now and expected back. A 302 is not cached by
+ * browsers and does not ask Google to move the URL's ranking, so when the page
+ * returns, deleting its entry here is the whole of bringing it back. Kept apart
+ * from SITE_REDIRECTS so a permanent rule can never be added here by accident.
+ */
+export const SITE_TEMP_REDIRECTS = {
+  // travel-esim hidden: the page is `pages/_travel-esim.astro`. Delete this
+  // entry when it is restored.
+  '/travel-esim/': '/esim/travel-esim-solutions-monetize-devices/',
+};
+
 export const SITE_GONE = [
   '/mobility-policy/',
 ];

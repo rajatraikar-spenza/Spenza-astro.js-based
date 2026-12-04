@@ -131,6 +131,7 @@ export function sitemapPage() {
         const all = entries(xml).filter(e => e.path !== SELF);
         const byPath = new Map(all.map(e => [e.path, e]));
         const placed = new Set();
+        let extra = 0; // listed through `always` but absent from the XML
 
         // Top-level pages, by the groups that name them.
         const groups = new Map();
@@ -138,8 +139,12 @@ export function sitemapPage() {
 
         const pageGroup = async cfg => {
           const items = [];
-          for (const [p, label] of cfg.pages) {
-            if (!byPath.has(p)) continue; // named here, not in the XML: not listed
+          for (const [p, label, opts] of cfg.pages) {
+            // Named here, not in the XML: not listed, unless marked `always`
+            // (a page shown here that sitemap.xml must not carry, e.g. a
+            // temporary redirect).
+            if (!byPath.has(p) && !opts?.always) continue;
+            if (!byPath.has(p)) extra++;
             placed.add(p);
             items.push(link(p, label, p === '/' ? '/' : p, 'path'));
           }
@@ -229,7 +234,7 @@ export function sitemapPage() {
         await fs.writeFile(path.join(out, 'sitemap', 'index.html'), filled);
 
         logger.info(`sitemap/: ${total} URLs from sitemap.xml in ${list.length} sections (${paginated.length} paginated archive pages counted)`);
-        if (total + paginated.length !== all.length) {
+        if (total - extra + paginated.length !== all.length) {
           logger.warn(`sitemap/: listed ${total} + ${paginated.length} paginated, but sitemap.xml has ${all.length} URLs besides itself`);
         }
       },
