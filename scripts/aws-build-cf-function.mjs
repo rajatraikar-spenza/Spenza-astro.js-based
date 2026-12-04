@@ -47,7 +47,7 @@ const redirects = read('wp-redirects.json');
 /** slug -> { route, category, key }; the mirror index, and the route index. */
 const posts = read('wp-posts.json');
 /** This repo's own decisions, which a `wp:redirects` run must not overwrite. */
-const { SITE_REDIRECTS, SITE_GONE } = await import('../src/data/site-redirects.mjs');
+const { SITE_REDIRECTS, SITE_TEMP_REDIRECTS, SITE_GONE } = await import('../src/data/site-redirects.mjs');
 
 /**
  * Keyed on the path with both slashes stripped, so `/x`, `/x/` and `x` all
@@ -137,6 +137,29 @@ for (const [key, to] of all) {
 }
 
 /**
+ * Temporary (302) redirects. Few, so embedded in the function rather than the
+ * store. A rule whose source is a real page again is dropped, the same as a
+ * permanent one: restoring the page must not be silently undone by a stale
+ * entry. Each also overrides any permanent rule for the same path.
+ */
+const temp = {};
+for (const [from, to] of Object.entries(SITE_TEMP_REDIRECTS)) {
+  const key = bare(from);
+  if (!key || key in gone) continue;
+  if (isPage(key)) { process.stderr.write(`temporary redirect ${from} skipped: it is a page again\n`); continue; }
+  delete store[key];
+  delete embedded[key];
+  temp[key] = to;
+}
+for (const [key, to] of Object.entries(temp)) {
+  const target = bare(to);
+  if (target && (target in store || target in temp || target in gone)) {
+    process.stderr.write(`temporary redirect ${key} -> ${to} points at another redirect source\n`);
+    process.exit(1);
+  }
+}
+
+/**
  * A redirect whose target is itself a redirect source costs an extra round trip
  * and loses ranking signal at each hop, and a cycle is an infinite loop in the
  * browser. Both are easy to introduce during the 44 planned merges — donor A
@@ -203,6 +226,9 @@ ${HASH_SRC}
 // Paths removed for good (SITE_GONE). Answered before any redirect.
 var G = ${JSON.stringify(gone)};
 
+// Temporary redirects (SITE_TEMP_REDIRECTS), answered 302.
+var T = ${JSON.stringify(temp)};
+
 // The canonical origin, and the hostname that has to be sent there.
 var CANONICAL = '${CANONICAL}';
 var ALIAS = '${ALIAS}';
@@ -233,6 +259,15 @@ function redirect(to) {
     statusCode: 301,
     statusDescription: 'Moved Permanently',
     headers: { location: { value: to } }
+  };
+}
+
+// A 302, marked uncacheable so the page can come back without a stale hop.
+function found(to) {
+  return {
+    statusCode: 302,
+    statusDescription: 'Found',
+    headers: { location: { value: to }, 'cache-control': { value: 'no-store' } }
   };
 }
 
@@ -292,6 +327,7 @@ async function handler(event) {
   var key = uri.replace(/^\\/+|\\/+$/g, '');
 
   if (G[key]) return gone();
+  if (T[key]) return found(at(origin, T[key]) + qs);
   if (HS[hx(key)]) {
     try {
       var rt = await kvs.get(key);
