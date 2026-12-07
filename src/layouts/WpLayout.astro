@@ -141,6 +141,13 @@ const bodyClass = ['wp-mirror', meta?.bodyClass ?? 'elementor-default elementor-
  * than losing its description and canonical entirely.
  */
 const captured = indexable ? (wpSeo as Record<string, string>)[slug] : undefined;
+
+/**
+ * Day archives (/YYYY/MM/DD/), mirrored and generated alike, share the
+ * `archive-YYYY-MM-DD` slug. They are thin lists of posts that are indexed on
+ * their own, so they stay crawlable (post dates link them) but out of the index.
+ */
+const dateArchive = /^archive-\d{4}-\d{2}-\d{2}$/.test(slug);
 const seoHead: string | undefined = headHtml ?? (captured ? rewriteHead(captured) : undefined);
 
 const pageTitle = title ?? titleFrom(seoHead) ?? meta?.title ?? 'Spenza';
@@ -197,6 +204,7 @@ const canonical = new URL(Astro.url.pathname, Astro.site ?? Astro.url.origin).hr
 
     {/* Yoast emits index,follow; a staging build and a 404 must override it. */}
     {(NOINDEX || !indexable) && <meta name="robots" content="noindex, nofollow" />}
+    {!(NOINDEX || !indexable) && dateArchive && <meta name="robots" content="noindex, follow" />}
 
     {/*
       No preconnect to fonts.googleapis.com / fonts.gstatic.com: `npm run wp:fonts`

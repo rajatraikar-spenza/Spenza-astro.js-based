@@ -79,19 +79,19 @@ export const SITE_REDIRECTS = {
    * reducing telecom spend. That page became the Voice Observability Solution,
    * so this now lands on a different topic — kept pointing there only because
    * the old URL is itself a redirect now, and a chain fails the CloudFront
-   * build. It needs a real telecom-spend destination; replace this when there
-   * is one.
+   * build. Moved in Dec 2026 to the business-mobile cost post, the closest
+   * telecom-spend answer the site has.
    */
-  '/telecom-savings-calculator/': '/voice-observability-solution/',
+  '/telecom-savings-calculator/': '/tem/business-mobile-cost-quality/',
 
   /**
-   * The Solution page renamed to what it now is. The old address carries years
-   * of links from posts and elsewhere, so it is a permanent redirect rather than
-   * a retirement. Point anything new at the target directly: a redirect whose
-   * target is this key is a chain, and the CloudFront function build rejects
-   * chains.
+   * The old revenue/spend Solution page. It first followed the page's rename to
+   * the Voice Observability Solution, an unrelated topic; since Dec 2026 it goes
+   * to Control Hub, which is where spend and revenue control now live. A
+   * redirect whose target is this key is a chain, and the CloudFront function
+   * build rejects chains.
    */
-  '/connectivity-revenue-optimization/': '/voice-observability-solution/',
+  '/connectivity-revenue-optimization/': '/controlhub/',
 
   /**
    * Audit finding T05. The inventory records this as a private post, and the
@@ -512,7 +512,7 @@ export const SITE_REDIRECTS = {
   '/telecom-expense-management-services/': '/tem/what-is-telecom-expense-management-tem/',
   '/telecom-expense-management-tem-system/': '/tem/what-is-telecom-expense-management-tem/',
   '/connectivity-management-api/': '/iot-solutions/',
-  '/mobile-plans-for-business-marketplace/': '/voice-observability-solution/',
+  '/mobile-plans-for-business-marketplace/': '/telecomhub/',
 
   /**
    * Search Console, Not found (404), data to 27 Nov 2026: old URLs Google
@@ -547,6 +547,26 @@ export const SITE_REDIRECTS = {
   '/product/': '/',
   '/mobile-service-field-team-engineers/': '/controlhub/',
   '/business-mobile-service-procurement/': '/controlhub/',
+
+  /** Search Console, Dec 2026: more old URLs Google still requests (404). */
+  '/blog/full-mvno-overview/': '/mvno/mvno-types/',
+  '/dr-telecom/mvne-vs-mvna/': '/mvno/mno-mvno-mvne-mvna-roles/',
+  '/dr-telecom/white-label-connectivity-solutions-for-msps/': '/telecom/telecom-msp-white-label-solutions-2025/',
+  '/esim-mobile-service-management/': '/esim/iot-sim-management-guide/',
+  '/spenza-vs-tangoe/': '/tem/what-is-telecom-expense-management-tem/',
+  '/mvno-2/': '/mvne/',
+  '/reseller-v2-2/': '/mvno/white-label-mvno/',
+
+  /**
+   * Captured WordPress redirects that landed on the home page or on the Voice
+   * Observability Solution (an unrelated topic). Overriding them here, by topic;
+   * entries here beat `wp-redirects.json`.
+   */
+  '/telecom-expense-management/': '/tem/what-is-telecom-expense-management-tem/',
+  '/telecom-expense-management-tem-services/': '/tem/what-is-telecom-expense-management-tem/',
+  '/telecom-expense-management-system-business-mobile-services-pricing/': '/tem/what-is-telecom-expense-management-tem/',
+  '/managed-mobility-services/': '/tem/business-mobile-cost-quality/',
+  '/finance-and-hr-teams/': '/controlhub/',
 };
 
 /**
