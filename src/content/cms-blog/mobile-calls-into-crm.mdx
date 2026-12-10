@@ -1,0 +1,178 @@
+---
+source: "admin"
+title: "Mobile Calls Into Your CRM: App, VoIP or Carrier Line"
+slug: "mobile-calls-into-crm"
+category: "telecom"
+author: "sivasai"
+description: "Compare handset apps, VoIP softphones and carrier-integrated lines for getting mobile calls into your CRM, and learn how to test each path."
+publishedDate: "2026-12-10T08:46:42.000Z"
+focusKeyword: "mobile calls into CRM"
+tags: ["crm-integration", "mobile-call-recording", "esim"]
+hero:
+  image: "/cms-media/mobile-calls-into-crm/hero.webp"
+  alt: "Orange line drawing of a smartphone with a call icon linked through a cell tower to a contact card, with a SIM card and a headset below."
+bodyImage:
+  image: "/cms-media/mobile-calls-into-crm/body.webp"
+  alt: "Paper-cut illustration of a smartphone, a cell tower, a cloud with a microphone and an open filing cabinet joined by cream ribbons, labeled Capture, Process and CRM."
+  caption: "Capture and CRM matching are separate steps, and each one can fail on its own."
+  afterSection: 1
+tldr:
+  summary: "Mobile calls reach a CRM in one of three ways: a handset app logs them, a VoIP softphone routes them, or a carrier-integrated business line captures them in the voice path. Pick by where your team actually calls and what the CRM must receive, then test every path before rollout."
+  cards:
+    - icon: "mobile-screen"
+      title: "Handset apps log activity"
+      text: "A handset app records number, time, direction and duration on the phones it supports. iOS and Android behave differently."
+    - icon: "headset"
+      title: "VoIP covers platform calls"
+      text: "A softphone captures the calls its platform handles. A call dialed on the phone's own mobile line bypasses it."
+    - icon: "sim-card"
+      title: "A carrier-integrated line keeps the dialer"
+      text: "A carrier-integrated business line lets reps use the phone's built-in dialer while their business calls reach recording and the CRM."
+    - icon: "clipboard-check"
+      title: "Track four rates in the pilot"
+      text: "Measure call-log coverage, recording coverage, association accuracy and association completeness against an independent call register."
+    - icon: "gears"
+      title: "Test each handoff on its own"
+      text: "Capture, delivery and CRM matching fail in different places. Give each one an owner and a test before rollout."
+faq:
+  - question: "Can a standard SIM or eSIM log calls directly to a CRM?"
+    answer: "No. A SIM only identifies the subscriber to the network. A handset app, a VoIP platform or a carrier-integrated line has to capture the call events, and a connector has to write them to the CRM."
+  - question: "Can iPhone and Android calls be logged automatically?"
+    answer: "It depends on how the call is made. Handset apps vary by OS, permissions and phone model. A VoIP platform or carrier-integrated line creates its own records for the calls it handles, whether or not a CRM app is installed on the phone."
+  - question: "Will mobile call logging also record the call and generate a transcript?"
+    answer: "Not necessarily. Logging creates activity data. Recording needs an audio path and a policy that permits it. Transcription and summaries are separate processing steps that can fail or arrive later."
+  - question: "Can we keep our existing numbers and leave personal calls out?"
+    answer: "Often, yes. Test porting or routing on a representative business number first. With a designated business line, test both SIM settings and confirm personal calls are excluded from both handset and network collection."
+  - question: "Does a carrier-integrated line work without mobile data?"
+    answer: "A carrier voice call doesn't need a data session, but it does need cellular voice coverage. Wi-Fi Calling depends on an internet connection, and sending the record to the CRM is a separate step. Test your exact carrier and fallback scenarios."
+---
+
+Picture a rep who calls from the company app in the morning, calls from the iPhone's Phone app at a customer site, then gets a callback on the personal line of their [dual-SIM phone](/esim/dual-sim-esim/). To the customer that is one conversation. To the capture system those are three different paths, and calls on some of them may never reach the CRM.
+
+The fix starts with knowing which path each call takes. A handset app, a VoIP softphone and a carrier-integrated business line each see a different set of calls. An activity timestamp is also a different requirement from a playable recording, a transcript, or an action item on the right deal, so decide what the CRM must receive before you pick a method.
+
+## Map the call path first
+
+For each workflow, answer three questions:
+
+1. **Where does the call start or arrive?** The phone's built-in dialer on a business line, an app-based business number, or a personal line?
+2. **Where does the system see the event or audio?** On the handset, in the calling platform, or inside the operator's voice path?
+3. **What reaches the CRM, and where does it land?** Which fields, audio and derived assets arrive? Which contact, account or deal receives them? What happens when the match is ambiguous?
+
+A missing CRM entry has three possible causes: the call never reached the capture system, the integration failed to write it, or the record landed on the wrong contact. You fix each one in a different place. That is why "integrates with Salesforce" or "works with HubSpot" says nothing about what happens when a customer calls back.
+
+
+
+## 1. Handset apps: start on the phone
+
+A handset app collects the number, time, direction and duration of the calls the phone lets it see. Some apps also record audio on certain devices. Test this approach first if keeping existing lines matters and your goal is better activity reporting, not consistent audio across a mixed fleet.
+
+The same product can behave differently on iOS and Android. Google Play [restricts access to sensitive Android call-log permissions](https://support.google.com/googleplay/android-developer/answer/16558241?hl=en) and lists specific eligibility and exception rules. Salestrail [documents separate iOS and Android workflows](https://www.salestrail.io/knowledge-base/platform-overview-understanding-salestrail) and, as of December 2026, says its call recording app is Android only. Apple separately offers [a user-initiated recording feature](https://support.apple.com/en-asia/guide/iphone/iph57c6590e9/ios) in some regions and languages that saves to Notes. It records one call for the user and does not sync to a CRM.
+
+Before rollout, try three calls on each phone model and OS version you plan to support: a missed inbound call, a callback made outside the app, and a call with the app in the background. Then check what reached the CRM. If the app must be open, or the call must start inside it, add that to training and count it as a coverage gap.
+
+## 2. VoIP softphones: capture what the platform handles
+
+A VoIP softphone makes and receives calls over the internet through a business calling platform. The platform produces call events, applies recording rules and sends data to the CRM. It also handles queues, routing and shared business numbers. Carriers can treat app-based numbers differently from mobile numbers, as our guide to [VoIP vs. non-VoIP numbers](/telecom/non-voip-vs-voip-numbers/) explains. A softphone is usually the practical choice when the team already works in the app and the calls you care about stay on the platform.
+
+The screen can mislead you. Apple's [CallKit](https://developer.apple.com/documentation/callkit) lets a VoIP app answer calls on the phone's familiar call screen, but that is still a platform call, not a call on the phone's mobile line. A call dialed straight from the built-in dialer bypasses the platform, so its CRM integration never sees it. Aircall's [Salesforce call-logging rules](https://support.aircall.io/en-gb/articles/10375396640925) show that even platform calls reach Salesforce only under the logging conditions an admin sets. Some providers sell forwarding or mobile add-ons that widen this boundary, so check the exact feature, number and call direction before you rely on a vendor's claim.
+
+If reps switch to a normal cellular call when mobile data is weak, put that fallback in the pilot. A carrier voice call may connect where an app session struggles, depending on coverage. That call won't appear in a softphone's CRM integration unless the provider offers a carrier or forwarding integration for that number.
+
+## 3. Carrier-integrated business line: capture on the network
+
+Choose this model when reps must keep using the phone's built-in dialer and you still need business calls recorded and logged in the CRM. The SIM or eSIM only identifies the subscriber to the mobile network; it doesn't record calls or write to the CRM. The operator, or a telephony platform integrated with it, makes the call events or audio available, and a recorder and a CRM integration handle the rest. eSIM provisioning follows the [GSMA remote SIM provisioning specification](https://www.gsma.com/solutions-and-impact/technologies/esim/gsma_resources/sgp-22-v2-7/). Sending audio to a recorder is a separate step. It may use [IETF SIPREC](https://www.rfc-editor.org/rfc/rfc7866.html), but a SIP route into a platform isn't necessarily SIPREC.
+
+Capture covers the business line only; a personal SIM stays outside it. On a dual-SIM phone, the customer calls back whichever number the rep used, so outbound line selection matters as much as the inbound route. Try roaming, Wi-Fi Calling, forwarding, voicemail, transfers and missed calls one by one.
+
+Microsoft's [Teams Phone Mobile documentation](https://learn.microsoft.com/en-us/microsoftteams/operator-connect-mobile-plan) shows one such offering: native-dialer calls on supported operators, with compliance recording available when the organization has the required subscriptions. Check whether your operator's plan includes the same terms. Before ordering lines, confirm each handset model supports eSIM with the [eSIM compatibility checker](/esim-compatibility-checker/).
+
+## Handset app vs. VoIP softphone vs. carrier-integrated line
+
+### What each approach can capture
+
+| Evaluation | Handset app | VoIP softphone | Carrier-integrated line |
+| --- | --- | --- | --- |
+| Where capture happens | On the handset | In the calling platform | In the operator or telephony path |
+| Built-in dialer | Coverage varies by OS and workflow | Calls run in the app | Yes, on the business line |
+| iOS and Android | Test each OS, permission and background state | Check OS versions and incoming calls | Check handset, carrier, country, dual-SIM and Wi-Fi Calling |
+| Inbound and outbound | Test each direction and missed calls | Platform calls, per routing and log settings | Business-line calls; test each direction and outcome |
+| What limits CRM coverage | Device access and CRM mapping | Platform coverage and CRM mapping | Operator scope and CRM mapping |
+| Audio, transcript, summary | Depends on device, OS and product | Depends on plan and recording policy | Needs an audio path, policy and downstream processing |
+| Connectivity | CRM upload needs data | Needs a usable internet connection | Needs cellular voice; CRM sync still needs a network |
+
+### What it takes to roll out and run
+
+| Evaluation | Handset app | VoIP softphone | Carrier-integrated line |
+| --- | --- | --- | --- |
+| Setup and upkeep | Install, permissions, CRM setup, fleet testing | Numbers, users, queues, recording, CRM setup | Carrier choice, provisioning or porting, routing tests, line lifecycle |
+| Existing numbers | Usually keeps the current line | Port or route; test caller ID and callbacks | New or ported business number; agree exit terms |
+| Costs to compare | Seats, connectors, recording, device support | Seats, numbers, usage, storage, AI, integration | Lines, usage, porting, integration, recording, support |
+| Recording notices | Varies by device; check what each party hears | Platform announcements where configured | Depends on voice path and recorder; test both directions |
+| Adoption | Depends on permissions and consistent use | Depends on app adoption and internet access | Familiar dialer; operator footprint sets coverage |
+| Best fit | Activity logging without changing lines | Teams already on a calling platform | Field teams and CRM products that need the native dialer |
+| Main trade-off | Uneven device coverage | Off-platform calls go missing | More telecom coordination |
+
+Number portability is a separate question from recording coverage. If existing numbers matter, test a representative number instead of assuming every number can move. Know who authorizes the port, what happens to inbound and outbound service during cutover, and who can port the number out when the contract ends. The FCC's [consumer guide to porting](https://www.fcc.gov/consumers/guides/porting-keeping-your-phone-number-when-you-change-providers) covers the basic rules.
+
+## A field-sales test that exposes blind spots
+
+Assume a rep has a personal SIM plus a business eSIM, and the customer is on an ordinary phone number. These five calls are a test design, not measured Spenza results.
+
+| Test call | What to look for |
+| --- | --- |
+| Rep calls from the CRM or VoIP app | The platform creates its activity. Confirm which number the customer sees and where a callback lands. |
+| Rep uses the built-in dialer on the business line | A handset app may log it. A softphone won't see it. A carrier-integrated line should deliver the agreed event; test audio separately. |
+| Customer calls the business number; rep misses it | Check whether the CRM shows missed, voicemail or answered. A forwarded call can create several legs; don't count one callback twice. |
+| Rep places a cellular call where app data is poor | Measure delivery and delay separately. The call may connect before a handset log syncs. |
+| Rep picks the personal line by mistake | Business-line capture should leave it out. Confirm handset tracking excludes it, and check what happens when the customer calls that number back. |
+
+Use approved test participants and dedicated test numbers before moving real customer traffic. Repeat the tests after any change to the carrier, device policy or CRM connector.
+
+## Measure the pilot with four rates
+
+| Metric | Calculation |
+| --- | --- |
+| Call-log coverage | Unique eligible calls logged ÷ total eligible calls |
+| Recording coverage | Recordable calls with usable audio ÷ recordable calls |
+| Association accuracy | Correctly linked calls ÷ linked calls reviewed |
+| Association completeness | Eligible CRM call records linked to the required entity ÷ eligible CRM call records expected to link |
+
+A recordable call is an eligible call that your policy both requires and permits you to record. Define "eligible" before the test: business line, country, direction, date range, missed and failed attempts, excluded workflows and recording policy. Count against an independent list, such as a scripted call register or the provider's call events, rather than the CRM records you happened to find. Report consent exclusions, unsupported paths, duplicates and unmatched calls separately, and split results by OS, carrier and direction. Otherwise a strong office softphone result can hide a field-team gap.
+
+## How to log calls correctly in Salesforce or HubSpot
+
+Before running the field test, map a minimum event into a sandbox: source call ID, business line, rep, direction, timestamp, outcome and duration. Decide whether duration means ringing time, talk time or both. Add recording links, transcript, summary and follow-up actions only where you need them. A missed call can have an activity and no audio. A transcript can arrive after the activity. Label generated summaries as generated, and have someone review them before they trigger sensitive actions.
+
+Salesforce's [VoiceCall object](https://developer.salesforce.com/docs/platform/object-reference/references/standard-objects/object-voicecall.html) is one place a call can land, and connectors differ: [Dialpad documents its own Salesforce call-log and activity settings](https://help.dialpad.com/hc/en-us/articles/55024746416411-Configure-Salesforce-in-Dialpad), for example. Check which object and permissions your org actually uses. HubSpot's [Calls API](https://developers.hubspot.com/docs/api-reference/legacy/crm/activities/calls/guide) logs calls and associates them with CRM records, while its [mobile-app call-log settings](https://knowledge.hubspot.com/calling/manage-caller-ID-manual-contact-syncs-and-call-logs-in-the-HubSpot-mobile-app) describe a separate, phone-based workflow. Neither CRM records a call made on the phone's own mobile line. Each stores what a connector or its own calling feature sends it, such as a recording link.
+
+If you build the integration yourself, normalize numbers to international format and give each call a stable source ID so retries don't create duplicates. Attach a late recording to the original activity instead of creating a second call record. Send ambiguous matches to a review queue. A shared office number can match several contacts, and a correct contact match still doesn't tell you which open deal the rep discussed. Test who can open recordings, and what happens when a link expires or a recording is deleted.
+
+## What the RocketPhone deployment shows about carrier-integrated capture
+
+RocketPhone already captured softphone calls and meetings, but a call placed from a rep's handset never touched its infrastructure. In the [published RocketPhone deployment](/spenza-product/rocketphone-case-study/), Spenza acted as the [mobile virtual network enabler (MVNE)](/mvne/), providing carrier integration, eSIM provisioning and mobile operations such as billing. Spenza terminates calls on RocketPhone's provisioned numbers to a SIP address: the rep's leg stays cellular, and the far leg lands in RocketPhone's platform, where it is recorded, transcribed and written to Salesforce. Reps keep the phone's built-in dialer. Another provider may route calls differently, so test inbound and outbound native calls as separate paths.
+
+The carrier-integrated line delivers the call, the conversation platform processes it, and the CRM integration attaches the result. Write each handoff into the spec with its own owner. The case documents a working architecture; it is not a benchmark for capture rates, rollout time or coverage across operators and markets. Spenza supplied the infrastructure and has a commercial interest in this approach.
+
+## Treat recording and retention as design requirements
+
+Settle these before any call is recorded:
+
+- **Scope:** which calls may be recorded, and which sensitive workflows are excluded or paused.
+- **Notice:** how customers and employees are told, how they can object, and whether the notice plays on inbound, outbound and transferred calls.
+- **Retention:** separate retention and deletion periods for audio, transcripts and summaries.
+- **Access:** role-based permissions, encryption and audit logs.
+- **Deletion:** how processors and CRM integrations handle deletion requests.
+
+In the U.S., [federal law](https://uscode.house.gov/us/usc/t18/s2511/) allows recording with one party's consent, subject to conditions, but some states are stricter. [California Penal Code § 632](https://leginfo.legislature.ca.gov/faces/codes_displaySection.xhtml?lawCode=PEN&sectionNum=632.) requires the consent of all parties to record a confidential communication, which is why a federal rule alone is not a rollout policy. Where [GDPR](https://eur-lex.europa.eu/eli/reg/2016/679/oj/eng/) applies, you also need a lawful basis, transparency, data minimization, retention limits, processor agreements and security; a recording announcement does not cover all of that. Have counsel review the law for your cross-state and international calls, and for employee monitoring, before you switch recording on.
+
+## Which approach should you choose?
+
+- **Choose a handset app** if activity data is the immediate need, existing lines should stay put, and your supported phones cover the workflows you care about.
+- **Choose a VoIP softphone** if teams already make and receive business calls in the platform and you need queues, routing or a shared agent workspace.
+- **Test a carrier-integrated business line** if calls from the built-in dialer are central to the job and reps can use designated business numbers on supported operators.
+- **Combine approaches if teams work differently.** Office staff can stay on a softphone while field teams use a carrier-integrated line on a business eSIM. Shared reporting rules prevent duplicates and show which paths are still uncovered.
+
+Before signing, ask the vendor to run the five test calls above on your actual setup, plus one deliberately unrecorded call and one ambiguous CRM match. Agree who owns the incident when a call connects but its record or audio never arrives.
+
+If you're building native business calling into a CRM or vertical SaaS product, [talk to a Spenza telecom specialist](https://calendly.com/spenza/discovery). Bring your target markets, a sample inbound and outbound call path, and the CRM data you need.
