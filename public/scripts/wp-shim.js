@@ -604,11 +604,49 @@
         swiper = new window.Swiper(node, options);
       } catch { /* a malformed carousel should not take down the page */ }
 
+      if (swiper && loop) quietDuplicates(node);
+
       if (swiper && options.autoplay && cfg.pause_on_hover === 'yes') {
         on(node, 'mouseenter', () => swiper.autoplay?.stop());
         on(node, 'mouseleave', () => swiper.autoplay?.start());
       }
     });
+  }
+
+  /**
+   * Swiper's loop mode clones the first and last slides as
+   * `.swiper-slide-duplicate`. On the IoT page the hero heading lives in such
+   * a carousel, so the rendered page carried two identical H1s, which is what
+   * crawlers that run JavaScript (and screen readers) saw. A clone is a visual
+   * device only: hide it from assistive tech, make it inert, and demote any H1
+   * in it to a div. The theme styles `h1` by tag (colour, size, line-height,
+   * font, overflow), so the div takes the heading's computed typography inline
+   * and looks identical mid-transition. Swiper rebuilds the clones on a
+   * breakpoint change, hence the observer.
+   */
+  const H1_PROPS = ['color', 'font-family', 'font-size', 'font-weight', 'font-style', 'line-height',
+    'letter-spacing', 'text-transform', 'text-align', 'margin', 'padding', 'overflow', 'clear'];
+  function quietDuplicates(node) {
+    const wrapper = node.querySelector(':scope > .swiper-wrapper') || node.querySelector('.swiper-wrapper');
+    if (!wrapper) return;
+    const apply = () => {
+      wrapper.querySelectorAll(':scope > .swiper-slide-duplicate').forEach((slide) => {
+        if (slide.dataset.shimQuiet) return;
+        slide.dataset.shimQuiet = 'true';
+        slide.setAttribute('aria-hidden', 'true');
+        slide.inert = true;
+        slide.querySelectorAll('h1').forEach((h) => {
+          const div = document.createElement('div');
+          for (const a of h.attributes) div.setAttribute(a.name, a.value);
+          const cs = getComputedStyle(h);
+          for (const p of H1_PROPS) div.style.setProperty(p, cs.getPropertyValue(p));
+          div.append(...h.childNodes);
+          h.replaceWith(div);
+        });
+      });
+    };
+    apply();
+    new MutationObserver(apply).observe(wrapper, { childList: true });
   }
 
   /**
