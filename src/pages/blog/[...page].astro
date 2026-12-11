@@ -42,8 +42,8 @@ export async function getStaticPaths() {
 const { page, totalPages, posts, total } = Astro.props;
 
 const title = page === 1
-  ? 'Blog - Spenza'
-  : `Blog - Page ${page} - Spenza`;
+  ? 'MVNO, eSIM & IoT Telecom Insights | Spenza'
+  : `MVNO, eSIM & IoT Telecom Insights - Page ${page} | Spenza`;
 ---
 
 <ArchiveLayout
@@ -56,5 +56,5 @@ const title = page === 1
   title={title}
   loopGridId="a9c42f2"
   cardTemplate="blog"
-  description={`${total} articles on MVNO, eSIM, IoT and telecom expense management from Spenza.` + (page > 1 ? ` Page ${page} of ${totalPages}.` : '')}
+  description={'Explore expert insights on MVNO launches, eSIM technology, IoT connectivity, telecom billing and connectivity management from Spenza.' + (page > 1 ? ` Page ${page} of ${totalPages}.` : '')}
 />
