@@ -594,11 +594,7 @@ export const SITE_REDIRECTS = {
  * returns, deleting its entry here is the whole of bringing it back. Kept apart
  * from SITE_REDIRECTS so a permanent rule can never be added here by accident.
  */
-export const SITE_TEMP_REDIRECTS = {
-  // travel-esim hidden: the page is `pages/_travel-esim.astro`. Delete this
-  // entry when it is restored.
-  '/travel-esim/': '/esim/travel-esim-solutions-monetize-devices/',
-};
+export const SITE_TEMP_REDIRECTS = {};
 
 export const SITE_GONE = [
   '/mobility-policy/',

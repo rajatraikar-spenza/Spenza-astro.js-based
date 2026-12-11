@@ -35,9 +35,7 @@ export const PAGE_GROUPS = [
     title: 'Plans and pricing',
     blurb: 'Data plans, roaming packs and travel eSIMs.',
     pages: [
-      // travel-esim hidden: `always` lists it here although it is a temporary
-      // redirect and so not in sitemap.xml. Drop the flag when it is restored.
-      ['/travel-esim/', 'Travel eSIM', { always: true }],
+      ['/travel-esim/', 'Travel eSIM'],
     ],
   },
   {
