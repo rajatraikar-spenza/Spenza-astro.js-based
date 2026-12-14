@@ -43,11 +43,6 @@ export const TAG_LIST = byslug(readList('tags.json', 'tags'));
 export const TLDR_HEADING = 'TL;DR / At-a-Glance Summary';
 export const DEFAULT_ICONS = ['chart-line', 'coins', 'circle-check', 'clipboard-check', 'gears'];
 
-const ATTRIBUTION =
-  '<p>Prepared by <a href="https://spenza.com/about-us/">Spenza</a>, a connectivity management and ' +
-  'telecom platform provider. <a href="https://spenza.com/contact-us/">Contact the Spenza team</a> ' +
-  'for product-scope questions.</p>';
-
 const BUTTON =
   '<div class="wp-block-uagb-buttons uagb-buttons__outer-wrap uagb-btn__default-btn ' +
   'uagb-btn-tablet__default-btn uagb-btn-mobile__default-btn uagb-block-68257511">' +
@@ -476,8 +471,8 @@ export async function renderContent(meta, body, { siteUrl, bodyImageDims, imageD
     WRAPPER_HEAD + BLOCK_CSS +
     '<div class="spenza-draft-content">\n' +
     html + '\n' + (await buildFaq(faq)) +
-    // A guest's article is the guest's: no "Prepared by Spenza" line or sales button under it.
-    (meta.category === 'guest-blogs' ? '' : '\n<hr/>\n' + ATTRIBUTION + '\n' + BUTTON) + '\n</div>\n' +
+    // A guest's article is the guest's: no sales button under it.
+    (meta.category === 'guest-blogs' ? '' : '\n<hr/>\n' + BUTTON) + '\n</div>\n' +
     WRAPPER_TAIL +
     (await faqJsonLd(siteUrl ?? 'https://spenza.com', meta, faq))
   );
