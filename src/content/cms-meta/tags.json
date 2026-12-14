@@ -47,6 +47,18 @@
     {
       "slug": "mobile-call-recording",
       "label": "Mobile Call Recording"
+    },
+    {
+      "slug": "byod",
+      "label": "Byod"
+    },
+    {
+      "slug": "dual-sim",
+      "label": "Dual Sim"
+    },
+    {
+      "slug": "esim-activation",
+      "label": "Esim Activation"
     }
   ]
 }
