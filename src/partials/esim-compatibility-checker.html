@@ -77,10 +77,10 @@
 				<p class="imei-check__lede">Not sure which model you have? Enter your phone's IMEI. Its first 8 digits identify the model, and we tell you whether it supports eSIM.</p>
 				<div class="imei-check__grid">
 					<div class="imei-check__tool">
-						<form class="imei-check__form" id="imei-form" novalidate>
+						<form class="imei-check__form" id="imei-form" action="#imei-check" onsubmit="return false" novalidate>
 							<label class="imei-check__label" for="imei-input">Your 15-digit IMEI</label>
 							<div class="imei-check__row">
-								<input class="imei-check__input" id="imei-input" name="imei" type="text" inputmode="numeric" autocomplete="off" spellcheck="false" maxlength="19" placeholder="e.g. 35 123456 789012 3">
+								<input class="imei-check__input" id="imei-input" type="text" inputmode="numeric" autocomplete="off" spellcheck="false" maxlength="19" placeholder="e.g. 35 123456 789012 3">
 								<button class="imei-check__btn" type="submit">Check IMEI</button>
 							</div>
 						</form>
