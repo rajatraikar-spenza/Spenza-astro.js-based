@@ -158,18 +158,25 @@ const eSIMCompatibleDevices = [
       "iPhone 16 Pro Max",
       "iPhone 16e",
       "iPhone 17",
-      "iPhone 17 Air",
+      "iPhone Air",
       "iPhone 17 Pro",
       "iPhone 17 Pro Max",
-      "iPhone 17e"
+      "iPhone 17e",
+      "iPhone 18 Pro",
+      "iPhone 18 Pro Max",
+      "iPhone Duo"
     ],
     tablets: [
       "iPad Pro 11-inch (2018+, Cellular)",
       "iPad Pro 12.9-inch (3rd Gen+, Cellular)",
       "iPad Pro 13-inch (M4, Cellular)",
+      "iPad Pro 11-inch (M5, Cellular)",
+      "iPad Pro 13-inch (M5, Cellular)",
       "iPad Air (3rd Gen+, Cellular)",
       "iPad Air 11-inch (M2/M3, Cellular)",
       "iPad Air 13-inch (M2/M3, Cellular)",
+      "iPad Air 11-inch (M4, Cellular)",
+      "iPad Air 13-inch (M4, Cellular)",
       "iPad mini (5th Gen+, Cellular)",
       "iPad mini (A17 Pro, Cellular)",
       "iPad (10th Gen, Cellular)",
@@ -204,15 +211,19 @@ const eSIMCompatibleDevices = [
       "Galaxy S26",
       "Galaxy S26+",
       "Galaxy S26 Ultra",
+      "Galaxy S26 FE",
       "Galaxy Z Fold (Original)",
       "Galaxy Z Fold3",
       "Galaxy Z Fold5",
       "Galaxy Z Fold6",
       "Galaxy Z Fold7",
+      "Galaxy Z Fold8",
+      "Galaxy Z Fold8 Ultra",
       "Galaxy Z Flip5",
       "Galaxy Z Flip6",
       "Galaxy Z Flip7",
       "Galaxy Z Flip7 FE",
+      "Galaxy Z Flip8",
       "Galaxy Z TriFold",
       "Galaxy A17",
       "Galaxy A23 5G",
@@ -222,6 +233,7 @@ const eSIMCompatibleDevices = [
       "Galaxy A55 5G",
       "Galaxy A56",
       "Galaxy A57 5G",
+      "Galaxy A37 5G (not India)",
       "Galaxy XCover7 Pro"
     ],
     tablets: [
@@ -236,6 +248,10 @@ const eSIMCompatibleDevices = [
   {
     brand: "Google",
     smartphones: [
+      "Pixel 3",
+      "Pixel 3 XL",
+      "Pixel 3a",
+      "Pixel 3a XL",
       "Pixel 4",
       "Pixel 4 XL",
       "Pixel 4a",
@@ -256,14 +272,18 @@ const eSIMCompatibleDevices = [
       "Pixel 9 Pro",
       "Pixel 9 Pro XL",
       "Pixel 9 Pro Fold",
+      "Pixel 9a",
       "Pixel 10",
       "Pixel 10 Pro",
       "Pixel 10 Pro XL",
-      "Pixel 10 Pro Fold"
+      "Pixel 10 Pro Fold",
+      "Pixel 10a",
+      "Pixel 11",
+      "Pixel 11 Pro",
+      "Pixel 11 Pro XL",
+      "Pixel 11 Pro Fold"
     ],
-    tablets: [
-      "Pixel Tablet 2 (Cellular)"
-    ]
+    tablets: []
   },
 
   {
@@ -280,6 +300,7 @@ const eSIMCompatibleDevices = [
       "Razr+ (2025)",
       "Razr Ultra (2025)",
       "Razr Ultra (2026)",
+      "Razr (2026)",
       "Razr 60",
       "Razr 60 Ultra",
       "Razr Fold",
@@ -323,6 +344,7 @@ const eSIMCompatibleDevices = [
       "OnePlus 13",
       "OnePlus 13R",
       "OnePlus 13T",
+      "OnePlus 15",
       "OnePlus Open"
     ],
     tablets: []
@@ -331,6 +353,7 @@ const eSIMCompatibleDevices = [
   {
     brand: "Nothing",
     smartphones: [
+      "Nothing Phone (3)",
       "Nothing Phone (3a) Pro"
     ],
     tablets: []
@@ -423,7 +446,17 @@ const eSIMCompatibleDevices = [
       "Xperia 5 V",
       "Xperia 1 VI",
       "Xperia 5 VI",
-      "Xperia 1 VII"
+      "Xperia 1 VII",
+      "Xperia 1 VIII (EU / Japan SIM-free)"
+    ],
+    tablets: []
+  },
+
+  {
+    brand: "Fairphone",
+    smartphones: [
+      "Fairphone 5",
+      "Fairphone (Gen. 6)"
     ],
     tablets: []
   }
@@ -548,9 +581,9 @@ input.addEventListener("input", function () {
 ========================================================= */
 
 const suggestions = [
-  "ie. iPhone 15 Pro",
-  "ie. Samsung Galaxy S24",
-  "ie. Google Pixel 8",
+  "ie. iPhone 18 Pro",
+  "ie. Samsung Galaxy S26",
+  "ie. Google Pixel 11",
   "ie. iPad Pro",
   "ie. Galaxy Z Flip"
 ];

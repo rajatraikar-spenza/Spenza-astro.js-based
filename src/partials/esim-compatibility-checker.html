@@ -71,6 +71,35 @@
 				</div>
 					</div>
 				</div>
+		<section class="imei-check" id="imei-check" aria-labelledby="imei-check-title">
+			<div class="imei-check__inner">
+				<h2 class="imei-check__title" id="imei-check-title">Check eSIM Support <span class="highlighted-text">by IMEI</span></h2>
+				<p class="imei-check__lede">Not sure which model you have? Enter your phone's IMEI. Its first 8 digits identify the model, and we tell you whether it supports eSIM.</p>
+				<div class="imei-check__grid">
+					<div class="imei-check__tool">
+						<form class="imei-check__form" id="imei-form" novalidate>
+							<label class="imei-check__label" for="imei-input">Your 15-digit IMEI</label>
+							<div class="imei-check__row">
+								<input class="imei-check__input" id="imei-input" name="imei" type="text" inputmode="numeric" autocomplete="off" spellcheck="false" maxlength="19" placeholder="e.g. 35 123456 789012 3" aria-describedby="imei-privacy">
+								<button class="imei-check__btn" type="submit">Check IMEI</button>
+							</div>
+							<p class="imei-check__privacy" id="imei-privacy">Checked in your browser. Your IMEI is never sent or stored. Model data: Optus and Telstra device lists via <a href="https://www.isthisphoneblocked.net.au/" target="_blank" rel="noopener">isthisphoneblocked.net.au</a>.</p>
+						</form>
+						<div class="imei-check__result" id="imei-result" aria-live="polite" hidden></div>
+					</div>
+					<aside class="imei-check__help" aria-label="How to find your IMEI">
+						<h3 class="imei-check__help-title">How to find your IMEI</h3>
+						<ol class="imei-check__steps">
+							<li><b>Any phone:</b> dial <code>*#06#</code>. The IMEI appears on screen. If an <b>EID</b> shows too, your phone has an eSIM.</li>
+							<li><b>iPhone:</b> Settings &gt; General &gt; About, then scroll to IMEI.</li>
+							<li><b>Android:</b> Settings &gt; About phone &gt; Status (or IMEI information).</li>
+							<li><b>No screen?</b> It is printed on the box and on most SIM trays.</li>
+						</ol>
+						<p class="imei-check__note">Dual-SIM phones have two IMEIs. Either one works.</p>
+					</aside>
+				</div>
+			</div>
+		</section>
 		<div class="elementor-element elementor-element-55847b0 e-flex e-con-boxed e-con e-parent" data-id="55847b0" data-element_type="container" data-e-type="container">
 					<div class="e-con-inner">
 				<div class="elementor-element elementor-element-abeb82b elementor-widget__width-inherit elementor-widget-tablet__width-inherit elementor-widget elementor-widget-heading" data-id="abeb82b" data-element_type="widget" data-e-type="widget" data-widget_type="heading.default">
