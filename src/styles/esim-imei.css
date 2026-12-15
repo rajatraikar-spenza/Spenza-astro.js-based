@@ -1,0 +1,240 @@
+/* "Check eSIM Support by IMEI" on /esim-compatibility-checker/.
+   Hand-built (not Elementor), so it sits on the rail by the tokens itself and
+   borrows the page's own measures: 40/48 headings, #4E545D lede, the checker's
+   #EAEAEA cards and the #FF6E24 -> #FF4500 orange. */
+
+.imei-check {
+  padding-block: 50px;
+  padding-inline: var(--rail-pad);
+  background: #FFF6F1;
+  font-family: var(--font-sans);
+}
+.imei-check__inner {
+  max-width: var(--rail);
+  margin: 0 auto;
+}
+.imei-check__title {
+  margin: 0 0 12px;
+  font-family: var(--font-sans);
+  font-size: 40px;
+  font-weight: 600;
+  line-height: 48px;
+  letter-spacing: -1px;
+  color: #171717;
+}
+.imei-check__lede {
+  max-width: 760px;
+  margin: 0 0 32px;
+  font-size: 20px;
+  line-height: 32px;
+  color: #4E545D;
+}
+.imei-check__grid {
+  display: grid;
+  grid-template-columns: minmax(0, 1.35fr) minmax(0, 1fr);
+  gap: 30px;
+  align-items: start;
+}
+.imei-check__tool,
+.imei-check__help {
+  background: #fff;
+  border: 1px solid #EAEAEA;
+  border-radius: 14px;
+  padding: 24px;
+}
+.imei-check__label {
+  display: block;
+  margin: 0 0 12px;
+  font-size: 20px;
+  font-weight: 700;
+  line-height: 1.3;
+  color: #000;
+}
+.imei-check__row {
+  display: flex;
+  gap: 12px;
+}
+.imei-check__input {
+  flex: 1;
+  min-width: 0;
+  height: 56px;
+  padding: 0 18px;
+  border: 1px solid #E5E5E5;
+  border-radius: 10px;
+  outline: none;
+  background: #fff;
+  font-family: var(--font-sans);
+  font-size: 18px;
+  font-weight: 500;
+  letter-spacing: .04em;
+  color: #000;
+  transition: border-color .3s ease, box-shadow .3s ease;
+}
+.imei-check__input::placeholder { color: #9AA0A6; letter-spacing: 0; }
+.imei-check__input:focus {
+  border-color: #FF6E24;
+  box-shadow: 0 0 0 4px rgba(255,110,36,.12);
+}
+.imei-check__btn {
+  flex: none;
+  height: 56px;
+  padding: 0 28px;
+  border: 1px solid #FF6E24;
+  border-radius: 30px;
+  background: linear-gradient(180deg, #FF6E24 0%, #FF4500 100%);
+  color: #fff;
+  font-family: var(--font-sans);
+  font-size: 16px;
+  font-weight: 500;
+  text-transform: none;
+  cursor: pointer;
+  transition: filter .2s ease, transform .2s ease;
+}
+.imei-check__btn:hover { filter: brightness(1.06); }
+.imei-check__btn:active { transform: translateY(1px); }
+.imei-check__btn:focus-visible { outline: 3px solid rgba(255,110,36,.35); outline-offset: 2px; }
+
+/* Result card */
+.imei-check__result {
+  margin-top: 20px;
+  padding: 20px;
+  border-radius: 12px;
+  border: 1px solid #EAEAEA;
+  background: #FAFAFA;
+}
+.imei-check__result[data-tone="yes"] { border-color: #BFE5CB; background: #F1FAF4; }
+.imei-check__result[data-tone="no"]  { border-color: #F5C2C0; background: #FDF2F1; }
+.imei-check__result[data-tone="bad"] { border-color: #F5C2C0; background: #FDF2F1; }
+.imei-res__badge {
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+  margin: 0 0 10px;
+  padding: 4px 12px;
+  border-radius: 30px;
+  font-size: 14px;
+  font-weight: 600;
+  line-height: 20px;
+  background: #EDEDED;
+  color: #333;
+}
+.imei-res__badge--yes { background: #DDF3E4; color: #17663A; }
+.imei-res__badge--no,
+.imei-res__badge--bad { background: #FBDDDB; color: #A5281F; }
+.imei-res__badge--info { background: #FFE6D8; color: #A33A00; }
+.imei-res__model {
+  margin: 0 0 6px;
+  font-size: 22px;
+  font-weight: 700;
+  line-height: 1.3;
+  color: #171717;
+}
+.imei-res__text {
+  margin: 0 0 8px;
+  font-size: 16px;
+  line-height: 24px;
+  color: #4E545D;
+}
+.imei-res__text:last-child { margin-bottom: 0; }
+.imei-res__digits {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 6px 14px;
+  margin: 12px 0 0;
+  padding: 0;
+  list-style: none;
+  font-size: 14px;
+  color: #4E545D;
+}
+.imei-res__digits code,
+.imei-check__steps code {
+  font-family: ui-monospace, SFMono-Regular, Menlo, monospace;
+  font-size: .95em;
+  color: #171717;
+  background: #F1F1F1;
+  border-radius: 4px;
+  padding: 1px 5px;
+}
+.imei-res__actions {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 10px;
+  margin-top: 14px;
+}
+.imei-res__link {
+  display: inline-flex;
+  align-items: center;
+  padding: 8px 16px;
+  border: 1.5px solid #0C0C0C;
+  border-radius: 30px;
+  background: #fff;
+  color: #0C0C0C;
+  font-family: var(--font-sans);
+  font-size: 14px;
+  font-weight: 500;
+  text-decoration: none;
+  text-transform: none;
+  cursor: pointer;
+}
+.imei-res__link:hover,
+.imei-res__link:focus-visible { color: #FF4500; border-color: #FF4500; }
+
+/* Help card */
+.imei-check__help-title {
+  margin: 0 0 14px;
+  font-size: 20px;
+  font-weight: 700;
+  line-height: 1.3;
+  color: #000;
+}
+.imei-check__steps {
+  margin: 0;
+  padding: 0;
+  list-style: none;
+  counter-reset: imei-step;
+}
+.imei-check__steps li {
+  position: relative;
+  padding: 12px 0 12px 38px;
+  border-bottom: 1px solid #EFEFEF;
+  font-size: 15px;
+  line-height: 23px;
+  color: #333;
+  counter-increment: imei-step;
+}
+.imei-check__steps li:last-child { border-bottom: none; }
+.imei-check__steps li::before {
+  content: counter(imei-step);
+  position: absolute;
+  left: 0;
+  top: 12px;
+  width: 24px;
+  height: 24px;
+  border-radius: 50%;
+  background: linear-gradient(90deg, #FF6E24 0%, #FF4500 100%);
+  color: #fff;
+  font-size: 13px;
+  font-weight: 600;
+  line-height: 24px;
+  text-align: center;
+}
+.imei-check__note {
+  margin: 12px 0 0;
+  font-size: 14px;
+  line-height: 20px;
+  color: #6B7178;
+}
+
+@media (max-width: 1024px) {
+  .imei-check__grid { grid-template-columns: 1fr; }
+}
+@media (max-width: 767px) {
+  .imei-check { padding-block: 50px; }
+  .imei-check__title { font-size: 24px; line-height: 28px; text-align: center; }
+  .imei-check__lede { font-size: 16px; line-height: 24px; text-align: center; margin-bottom: 24px; }
+  .imei-check__tool, .imei-check__help { padding: 18px; }
+  .imei-check__label { font-size: 18px; }
+  .imei-check__row { flex-direction: column; }
+  .imei-check__input { height: 52px; font-size: 16px; }
+  .imei-check__btn { width: 100%; height: 52px; }
+}

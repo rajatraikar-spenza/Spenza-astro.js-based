@@ -1,8 +1,13 @@
 ---
 import WpLayout from '../layouts/WpLayout.astro';
 import content from '../partials/esim-compatibility-checker.html?raw';
+import '../styles/esim-imei.css';
 ---
 
 <WpLayout slug="esim-compatibility-checker">
   <Fragment set:html={content} />
 </WpLayout>
+
+<script>
+  import '../scripts/esim-imei.js';
+</script>
