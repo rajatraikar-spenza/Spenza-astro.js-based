@@ -93,12 +93,6 @@
 .imei-check__btn:hover { filter: brightness(1.06); }
 .imei-check__btn:active { transform: translateY(1px); }
 .imei-check__btn:focus-visible { outline: 3px solid rgba(255,110,36,.35); outline-offset: 2px; }
-.imei-check__privacy {
-  margin: 10px 0 0;
-  font-size: 14px;
-  line-height: 20px;
-  color: #6B7178;
-}
 
 /* Result card */
 .imei-check__result {
@@ -244,4 +238,3 @@
   .imei-check__input { height: 52px; font-size: 16px; }
   .imei-check__btn { width: 100%; height: 52px; }
 }
-.imei-check__privacy a { color: #FF4500; text-decoration: underline; }
