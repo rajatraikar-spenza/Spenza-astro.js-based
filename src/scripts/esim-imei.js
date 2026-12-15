@@ -102,7 +102,7 @@ function render(r) {
         '<p class="imei-res__text">' + said + ' It supports eSIM.</p>' +
         '<p class="imei-res__text">' + REGION_TIP + ' A carrier-locked phone may also refuse another carrier\u2019s eSIM.</p>' +
         digitsRow(r) + '<div class="imei-res__actions">' + GUIDE_LINK + '</div>' };
-      if (r.esim === 'some') return { tone: 'info', html: '<p class="imei-res__badge imei-res__badge--info">eSIM on some versions</p>' + head +
+      if (r.esim === 'some') return { tone: 'info', html: '<p class="imei-res__badge imei-res__badge--info">eSIM depends on the version</p>' + head +
         '<p class="imei-res__text">' + said + ' ' + esc(r.note) + '</p>' +
         '<p class="imei-res__text">' + EID_TIP + '</p>' + digitsRow(r) };
       return { tone: 'no', html: '<p class="imei-res__badge imei-res__badge--no">No eSIM on this phone</p>' + head +
