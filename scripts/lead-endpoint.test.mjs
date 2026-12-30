@@ -434,3 +434,11 @@ test('client replies keep their paragraphs: a blank line is a <p>, a single newl
   for (const o of ['Telecom expense management for enterprises', 'Managing IoT solutions', 'MVNE', 'Connectivity options for Voice/Data/SMS', 'Others'])
     assert.match(replyEmail(replyFor('20', { input_10: o })).text, /Best,\nSpenza Team$/, o);
 });
+
+test('plain-text replies keep <br> breaks that carry attributes', async () => {
+  const { replyEmail } = await import('../admin-api/lead/index.mjs');
+  assert.match(replyEmail(replyFor('15', {})).text, /Best,\nSpenza Team$/);
+  const t16 = replyEmail(replyFor('16', {})).text;
+  assert.match(t16, /partners\?\n- Customer Base/);
+  assert.match(t16, /Best regards,\nSpenza Team$/);
+});

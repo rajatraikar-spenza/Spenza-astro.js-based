@@ -189,11 +189,11 @@ export function replyEmail(reply) {
   const paras = reply.html.replace(/\r\n?/g, '\n').trim().split(/\n\s*\n/).map(s => s.trim()).filter(Boolean);
   const html = `<div style="font:15px/1.6 -apple-system,'Segoe UI',Helvetica,Arial,sans-serif;color:#111827;max-width:620px">` +
     paras.map(p => `<p style="${P_STYLE}">${p.replace(/\n/g, '<br />')}</p>`).join('') + '</div>';
-  const text = paras.map(p => htmlToText(p.replace(/<br\s*\/?>/gi, '\n'))).join('\n\n');
+  const text = paras.map(p => htmlToText(p.replace(/<br\b[^>]*>/gi, '\n'))).join('\n\n');
   return { subject: reply.subject, html, text };
 }
 
-const htmlToText = h => h.replace(/<br\s*\/?>/gi, '\n').replace(/<\/(p|div|li|h\d)>/gi, '\n').replace(/<[^>]+>/g, '').replace(/&nbsp;/g, ' ')
+const htmlToText = h => h.replace(/<br\b[^>]*>/gi, '\n').replace(/<\/(p|div|li|h\d)>/gi, '\n').replace(/<[^>]+>/g, '').replace(/&nbsp;/g, ' ')
   .replace(/&amp;/g, '&').replace(/\n{3,}/g, '\n\n').trim();
 
 async function sendMail(env, { from, to, replyTo, subject, html, text }) {
