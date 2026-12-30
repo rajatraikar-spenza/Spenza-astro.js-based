@@ -323,6 +323,24 @@ and notifications; GA tells the two apart by `placement`.
   `public/vendor/` and fetched per format on demand — WordPress loads all
   1.28MB of them on every view of that page.
 
+### Suspected spam
+
+The lead Lambda (`admin-api/lead`, `spenza-lead`) quarantines suspected spam
+(`spam.mjs`: Tor, random text, honeypot, too fast). With `SPAM_ALERT=0`, as live,
+a quarantined lead **emails nobody** (no alert, no client reply, no conversion event).
+It goes to HubSpot's **"Spam Submissions"** form and to `s3://spenza-leads-archive/spam/`.
+
+- The form has no email field, so HubSpot creates no contact, and no notification
+  recipients. Everything is in its one `message` field, first line
+  `email · form · reasons`.
+- HubSpot has no API to delete a submission, so `admin-api/spam-rotate` (EventBridge
+  Scheduler, `rate(15 days)`) **replaces the form**: it creates a new one, writes its guid to SSM
+  `/spenza/lead/spam-form-guid` (which the lead Lambda reads, cached 5 min), then deletes the
+  old one. So the form's id changes every 15 days. Find it by name. The token
+  (forms scope) is the SSM SecureString `/spenza/hubspot/forms-token`. Deploy with
+  `scripts/spam-rotate-deploy.sh`.
+- The bucket expires `spam/` after 15 days. `leads/` (real leads) is never expired.
+
 ## Hub pages (UX Hub, Telecom Hub, Control Hub)
 
 Built from components like the home page, not from partials:

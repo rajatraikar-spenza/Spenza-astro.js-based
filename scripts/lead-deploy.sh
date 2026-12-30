@@ -14,6 +14,8 @@ ROLE="${ROLE_NAME:-spenza-lead-role}"
 REGION="${REGION:-us-east-1}"
 BUCKET="${ARCHIVE_BUCKET:-spenza-leads-archive}"
 TABLE="${RATE_TABLE:-spenza-lead-rate}"
+# Where admin-api/spam-rotate keeps the current "Spam Submissions" form guid (see scripts/spam-rotate-deploy.sh).
+SPAM_PARAM="${SPAM_FORM_PARAM-/spenza/lead/spam-form-guid}"
 SRC="$(cd "$(dirname "$0")/.." && pwd)/admin-api/lead"
 ACCOUNT="$(aws sts get-caller-identity --query Account --output text)"
 
@@ -28,6 +30,12 @@ fi
 aws s3api put-public-access-block --bucket "$BUCKET" --public-access-block-configuration BlockPublicAcls=true,IgnorePublicAcls=true,BlockPublicPolicy=true,RestrictPublicBuckets=true
 aws s3api put-bucket-versioning --bucket "$BUCKET" --versioning-configuration Status=Enabled
 aws s3api put-bucket-encryption --bucket "$BUCKET" --server-side-encryption-configuration '{"Rules":[{"ApplyServerSideEncryptionByDefault":{"SSEAlgorithm":"AES256"}}]}'
+# Suspected spam is archived under spam/ and kept 15 days, matching the HubSpot form's swap. The
+# bucket is versioned, so the old versions and the leftover delete markers are cleared too.
+# Real leads under leads/ are never expired. This replaces the bucket's whole lifecycle config.
+aws s3api put-bucket-lifecycle-configuration --bucket "$BUCKET" --lifecycle-configuration '{"Rules":[
+  {"ID":"spam-15-days","Status":"Enabled","Filter":{"Prefix":"spam/"},"Expiration":{"Days":15},"NoncurrentVersionExpiration":{"NoncurrentDays":1}},
+  {"ID":"spam-delete-markers","Status":"Enabled","Filter":{"Prefix":"spam/"},"Expiration":{"ExpiredObjectDeleteMarker":true}}]}'
 
 say "Throttle table $TABLE"
 if ! aws dynamodb describe-table --table-name "$TABLE" --region "$REGION" >/dev/null 2>&1; then
@@ -49,7 +57,8 @@ fi
 aws iam put-role-policy --role-name "$ROLE" --policy-name spenza-lead --policy-document "{
   \"Version\":\"2012-10-17\",\"Statement\":[
    {\"Effect\":\"Allow\",\"Action\":\"ses:SendEmail\",\"Resource\":\"*\"},
-   {\"Effect\":\"Allow\",\"Action\":\"s3:PutObject\",\"Resource\":\"arn:aws:s3:::$BUCKET/leads/*\"},
+   {\"Effect\":\"Allow\",\"Action\":\"s3:PutObject\",\"Resource\":[\"arn:aws:s3:::$BUCKET/leads/*\",\"arn:aws:s3:::$BUCKET/spam/*\"]},
+   {\"Effect\":\"Allow\",\"Action\":\"ssm:GetParameter\",\"Resource\":\"arn:aws:ssm:$REGION:$ACCOUNT:parameter/spenza/lead/*\"},
    {\"Effect\":\"Allow\",\"Action\":\"dynamodb:UpdateItem\",\"Resource\":\"arn:aws:dynamodb:$REGION:$ACCOUNT:table/$TABLE\"}]}"
 
 say "Packaging $SRC"
@@ -59,13 +68,14 @@ TMP="$(mktemp -d)"; trap 'rm -rf "$TMP"' EXIT
 A_TO="${ALERT_TO:-$(cur ALERT_TO)}"
 [ -n "$A_TO" ] || { echo "ALERT_TO is required on the first run" >&2; exit 1; }
 ENV_JSON="$(node -e '
-  const k = ["ALERT_TO","ALERT_FROM","REPLY_FROM","ARCHIVE_BUCKET","RATE_TABLE","SEND_CLIENT_REPLY","SEND_OAI","OAI_CAPI_KEY","OAI_PIXEL_ID","OAI_VALIDATE_ONLY","SPAM_ALERT_TO","SPAM_FILTER","SPAM_REQUIRE_TIMER"];
+  const k = ["ALERT_TO","ALERT_FROM","REPLY_FROM","ARCHIVE_BUCKET","RATE_TABLE","SEND_CLIENT_REPLY","SEND_OAI","OAI_CAPI_KEY","OAI_PIXEL_ID","OAI_VALIDATE_ONLY","SPAM_ALERT_TO","SPAM_FILTER","SPAM_REQUIRE_TIMER","SPAM_ALERT","SPAM_FORM_PARAM"];
   const v = process.argv.slice(1);
   process.stdout.write(JSON.stringify({ Variables: Object.fromEntries(k.map((n, i) => [n, v[i]]).filter(([, x]) => x)) }));' \
   "$A_TO" "${ALERT_FROM:-Spenza Website <website@spenza.com>}" "${REPLY_FROM:-Spenza <sales@spenza.com>}" "$BUCKET" "$TABLE" \
   "${SEND_CLIENT_REPLY:-$(cur SEND_CLIENT_REPLY)}" "${SEND_OAI:-$(cur SEND_OAI)}" "${OAI_CAPI_KEY:-$(cur OAI_CAPI_KEY)}" \
   "${OAI_PIXEL_ID:-$(cur OAI_PIXEL_ID)}" "${OAI_VALIDATE_ONLY:-$(cur OAI_VALIDATE_ONLY)}" \
-  "${SPAM_ALERT_TO-$(cur SPAM_ALERT_TO)}" "${SPAM_FILTER-$(cur SPAM_FILTER)}" "${SPAM_REQUIRE_TIMER-$(cur SPAM_REQUIRE_TIMER)}")"
+  "${SPAM_ALERT_TO-$(cur SPAM_ALERT_TO)}" "${SPAM_FILTER-$(cur SPAM_FILTER)}" "${SPAM_REQUIRE_TIMER-$(cur SPAM_REQUIRE_TIMER)}" \
+  "${SPAM_ALERT-$(cur SPAM_ALERT)}" "$SPAM_PARAM")"
 
 say "Function $FUNCTION"
 if aws lambda get-function --function-name "$FUNCTION" --region "$REGION" >/dev/null 2>&1; then
