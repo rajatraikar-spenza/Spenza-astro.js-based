@@ -181,6 +181,18 @@ export function replyFor(formId, fields) {
   return r;
 }
 
+// The replies were written in Gravity Forms, which ran wpautop over them: a blank line is a new
+// paragraph and a single newline is a line break. Sent as stored, an email client collapses every
+// newline into a space and the whole reply arrives as one block, so do what wpautop did.
+const P_STYLE = 'margin:0 0 14px';
+export function replyEmail(reply) {
+  const paras = reply.html.replace(/\r\n?/g, '\n').trim().split(/\n\s*\n/).map(s => s.trim()).filter(Boolean);
+  const html = `<div style="font:15px/1.6 -apple-system,'Segoe UI',Helvetica,Arial,sans-serif;color:#111827;max-width:620px">` +
+    paras.map(p => `<p style="${P_STYLE}">${p.replace(/\n/g, '<br />')}</p>`).join('') + '</div>';
+  const text = paras.map(p => htmlToText(p.replace(/<br\s*\/?>/gi, '\n'))).join('\n\n');
+  return { subject: reply.subject, html, text };
+}
+
 const htmlToText = h => h.replace(/<br\s*\/?>/gi, '\n').replace(/<\/(p|div|li|h\d)>/gi, '\n').replace(/<[^>]+>/g, '').replace(/&nbsp;/g, ' ')
   .replace(/&amp;/g, '&').replace(/\n{3,}/g, '\n\n').trim();
 
@@ -317,7 +329,7 @@ export async function handler(event, _ctx, envOrCallback) {
   const reply = !quarantined && (env.SEND_CLIENT_REPLY === '1' || FORMS[form].alwaysReply) ? replyFor(form, fields) : null;
   const to = emailOf(form, fields);
   if (reply && EMAIL_RE.test(to)) {
-    jobs.push(sendMail(env, { from: env.REPLY_FROM, to, replyTo: 'sales@spenza.com', subject: reply.subject, html: reply.html })
+    jobs.push(sendMail(env, { from: env.REPLY_FROM, to, replyTo: 'sales@spenza.com', ...replyEmail(reply) })
       .then(() => { result.reply = 'ok'; }).catch(err => { result.reply = 'failed'; console.error('[lead] reply failed', err.name, err.message); }));
   }
   if (!quarantined && env.SEND_OAI === '1' && env.OAI_CAPI_KEY) {

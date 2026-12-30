@@ -421,3 +421,16 @@ test('SPAM_FILTER=0 switches the honeypot and timer off with the rest', async ()
   await handler(post({ ...popup, ak_hp_textarea: 'x', spenza_elapsed_ms: '10' }), null, { ...env, SPAM_FILTER: '0' });
   assert.equal(c.mail.length, 2);
 });
+
+test('client replies keep their paragraphs: a blank line is a <p>, a single newline a <br>', async () => {
+  const { replyEmail } = await import('../admin-api/lead/index.mjs');
+  const e = replyEmail(replyFor('20', { input_10: 'Launching an MVNO' }));
+  const paras = e.html.match(/<p /g) || [];
+  assert.equal(paras.length, 7, 'Hi / thanks / noticed / pitch / learn more / call / sign-off');
+  assert.doesNotMatch(e.html, /\n/, 'no bare newline left for the mail client to collapse');
+  assert.match(e.html, /Best,<\/span><span[^>]*><br \/><\/span><span[^>]*>Spenza Team/);
+  assert.match(e.text, /^Hi,\n\nThank you for contacting Spenza\.\n\n/);
+  assert.match(e.text, /Best,\nSpenza Team$/);
+  for (const o of ['Telecom expense management for enterprises', 'Managing IoT solutions', 'MVNE', 'Connectivity options for Voice/Data/SMS', 'Others'])
+    assert.match(replyEmail(replyFor('20', { input_10: o })).text, /Best,\nSpenza Team$/, o);
+});
