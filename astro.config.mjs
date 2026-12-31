@@ -107,6 +107,9 @@ export default defineConfig({
           // /preview/ holds the hand-built rebuild experiment, not the site. It
           // was being submitted to Google as though it were a real page.
           !/\/preview\//.test(page) &&
+          // /iosimplicity/ is IO Simplicity's partner landing page: reached by its
+          // URL from partners' ads only, never linked or listed (see the page).
+          !path.startsWith('/iosimplicity/') &&
           // Blog search results: `noindex`, and a thin copy of indexed pages.
           path !== '/search/' &&
           // The HTML sitemap is a navigation page, and the generic account's author page adds nothing.
