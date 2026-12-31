@@ -1,0 +1,145 @@
+---
+/**
+ * /iosimplicity/ — the IO Simplicity bulk-pricing landing page, co-branded
+ * "powered by Spenza", for partners' ads to land on.
+ *
+ * Unlisted on purpose: nothing on the site links here, it is left out of
+ * sitemap.xml (and so of /sitemap/) in astro.config.mjs, it lives in a folder
+ * so the `./*.astro` route glob behind llms.txt does not see it, and it carries
+ * `noindex`. The only way in is the URL itself.
+ *
+ * The lead is IO Simplicity's, not Spenza's. The form is IO's own HighLevel
+ * form, embedded exactly as go.iosimplicity.com embeds it, so every submission
+ * lands in IO's HighLevel account and IO's form then takes the visitor to IO's
+ * booking calendar (go.iosimplicity.com/bulk-ai-booking). Do not wire this page
+ * to hubspot-forms.js: none of it is a Spenza lead.
+ *
+ * A standalone page, not WpLayout: it copies IO's funnel page (layout, copy,
+ * type) with Spenza's orange in place of IO's pink, so it carries neither the
+ * site header and footer nor the rail and fit-window rules that go with them.
+ */
+import Analytics from '../../components/Analytics.astro';
+
+const FORM = 'https://api.leadconnectorhq.com/widget/form/oWyKUeGFTk09UG8jRwe4';
+---
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>U.S. mobile numbers for AI calls and texts | IO Simplicity, powered by Spenza</title>
+<meta name="description" content="Dedicated U.S. mobile numbers for AI calls and texts. Request bulk pricing and book a 30-minute pricing call with IO Simplicity.">
+<meta name="robots" content="noindex, nofollow">
+<link rel="icon" href="/favicon.ico?v=2" sizes="any">
+<link rel="icon" type="image/svg+xml" href="/favicon.svg?v=2">
+<Analytics />
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Archivo:wght@600;700;800;900&family=Public+Sans:wght@400;500;600;700&display=swap">
+<link rel="preconnect" href="https://api.leadconnectorhq.com">
+<style is:global>
+:root{color-scheme:dark;--accent:#fc4400;--accent-dark-link:#ff8a5c}
+*{box-sizing:border-box;min-width:0}
+html,body{margin:0;background:#151519}
+body{color:#fafafa;font:16px/1.52 "Public Sans",Arial,sans-serif;overflow-x:clip}
+#iob{background:#151519;min-height:100vh;padding:0 clamp(20px,5vw,82px) 28px}
+#iob main{max-width:1160px;margin:auto}
+#iob header{display:flex;justify-content:space-between;align-items:center;border-bottom:1px solid #36363d;padding:22px 0;gap:14px}
+.brands{display:flex;align-items:center;gap:clamp(12px,1.8vw,20px)}
+.brands a{display:block;position:relative}
+.brands img{display:block;width:100%;height:auto}
+.brands img:first-child{filter:brightness(0) invert(1)}
+.brands img+img{position:absolute;inset:0}
+.sp-logo{width:clamp(104px,11vw,136px)}
+.sp-logo img+img{clip-path:inset(0 80% 0 0)}
+.io-logo{width:clamp(92px,9.6vw,118px);margin-top:2px}
+.io-logo img+img{clip-path:inset(0 69% 0 0)}
+.brands i{width:1px;height:30px;background:#4a4a52}
+.io-step{font:600 12px/1.3 "Public Sans",Arial,sans-serif;display:flex;align-items:center;gap:12px;letter-spacing:.09em;color:#e0dfe5;white-space:nowrap}
+.io-step::before{content:"";display:block;width:62px;height:4px;border-radius:2px;background:linear-gradient(90deg,var(--accent) 46%,transparent 46%,transparent 54%,#515158 54%)}
+.io-grid{display:grid;grid-template-columns:minmax(0,1fr) minmax(465px,1.12fr);gap:clamp(36px,6vw,96px);padding:clamp(32px,4vw,62px) 0 40px;align-items:start}
+.intro{padding-top:clamp(18px,3vw,44px)}
+#iob h1,#iob h2,#iob p{margin:0;padding:0}
+#iob h1{font:800 clamp(40px,4.4vw,66px)/1.045 Archivo,Arial,sans-serif;letter-spacing:-.038em;color:#fafafa;text-wrap:balance}
+#iob h1 span{color:var(--accent);display:block}
+.intro>p{margin-top:22px!important;max-width:435px;color:#c9c9d1;font:400 clamp(16px,1.35vw,19px)/1.55 "Public Sans",Arial,sans-serif;text-wrap:pretty}
+.io-live{border-left:3px solid var(--accent);padding:2px 0 2px 15px;margin:24px 0 0;font:400 15px/1.45 "Public Sans",Arial,sans-serif;color:#e3e3ea;max-width:445px}
+.io-live strong{color:#fff;font:700 19px/1.2 Archivo,Arial,sans-serif}
+.io-live span{display:block;margin-top:5px}
+.io-live a{font-weight:700;text-underline-offset:3px;padding:9px 0;color:var(--accent-dark-link);text-decoration:underline}
+.io-uses{margin:36px 0 0;padding:0;list-style:none;max-width:425px}
+.io-uses li{display:flex;align-items:center;gap:16px;font:500 16px/1.45 "Public Sans",Arial,sans-serif;padding:17px 0;border-top:1px solid #37373e;color:#f4f4f7}
+.io-uses svg{width:22px;height:22px;flex:0 0 auto;stroke:var(--accent);fill:none;stroke-width:1.7;stroke-linecap:round;stroke-linejoin:round}
+#ioquote{container-type:inline-size;color-scheme:light;background:#eef0f4;border:1px solid rgba(255,255,255,.22);border-radius:18px;overflow:hidden;color:#17171e;padding-top:28px;box-shadow:0 16px 46px rgba(0,0,0,.2)}
+#iob #ioquote h2{font:750 28px/1.13 Archivo,Arial,sans-serif;letter-spacing:-.025em;color:#17171e;margin:0 28px 8px}
+#iob #ioquote p{font:400 15px/1.5 "Public Sans",Arial,sans-serif;margin:0 28px;color:#464753}
+#ioquote iframe{width:100%;height:866px;border:0;display:block;background:none}
+@container (max-width:490px){#ioquote iframe{height:994px}}
+@container (max-width:425px){#ioquote iframe{height:1070px}}
+@container (max-width:360px){#ioquote iframe{height:1130px}}
+@container (max-width:300px){#ioquote iframe{height:1240px}}
+@supports not (container-type:inline-size){#ioquote iframe{height:1240px}}
+#ioquote noscript a{color:#c93600}
+#iob footer{display:flex;gap:14px 24px;flex-wrap:wrap;align-items:center;border-top:1px solid #393940;padding-top:20px}
+#iob footer a{text-underline-offset:3px;color:#ccccd5;font:500 14px/1.4 "Public Sans",Arial,sans-serif}
+#iob footer span{margin-left:auto;color:#8c8c96;font:400 13px/1.4 "Public Sans",Arial,sans-serif}
+#iob a:focus-visible{outline:3px solid var(--accent);outline-offset:4px}
+@media(max-width:980px){.io-live{margin:0;max-width:none;padding-left:12px;font-size:14px}.io-live strong{font-size:17px}}
+@media(max-width:930px){#iob main{max-width:660px}.io-grid{display:flex;flex-direction:column;gap:25px;padding-top:32px}.intro{display:contents}.intro>p{margin-top:-12px!important;max-width:560px}.io-uses{order:3;width:100%;max-width:none;margin:0}#ioquote{width:100%}#iob h1{font-size:clamp(35px,7vw,50px)}}
+@media(max-width:520px){#iob{padding:0 14px 24px}#iob header{padding:18px 3px;flex-wrap:wrap}.io-step{font-size:10px;gap:8px}.io-step::before{width:36px}#ioquote{padding-top:21px;border-radius:14px}#iob #ioquote h2{font-size:24px;margin:0 18px 7px}#iob #ioquote p{margin:0 18px;font-size:14px}.io-grid{padding:26px 0;gap:22px}#iob h1{letter-spacing:-.032em}.intro>p{font-size:15px;margin-top:-9px!important}.io-uses li{font-size:15px}#iob footer span{margin-left:0}}
+@media(max-width:370px){.io-step::before{display:none}#iob h1{font-size:31px}}
+</style>
+</head>
+<body>
+<section id="iob"><main>
+<header>
+  <div class="brands">
+    <a class="sp-logo" href="/" aria-label="Spenza home"><img src="/spenza-logo-vector.svg" width="1264" height="428" alt="Spenza"><img src="/spenza-logo-vector.svg" width="1264" height="428" alt="" aria-hidden="true"></a>
+    <i aria-hidden="true"></i>
+    <a class="io-logo" href="https://iosimplicity.com/" aria-label="IO Simplicity home"><img src="/iosimplicity/io-logo.svg" width="531" height="103" alt="IO Simplicity"><img src="/iosimplicity/io-logo.svg" width="531" height="103" alt="" aria-hidden="true"></a>
+  </div>
+  <div class="io-step">STEP 1 OF 2</div>
+</header>
+
+<div class="io-grid">
+  <div class="intro">
+    <h1>U.S. mobile numbers <span>for AI calls and texts</span></h1>
+    <p>Give each client or location a dedicated number. Keep your AI platform and connect the lines you need.</p>
+    <div class="io-live"><strong>Live demo · (929) 218-4455</strong><span><a href="tel:+19292184455" aria-label="Call our AI at 929 218 4455">Call</a> or <a href="sms:+19292184455" aria-label="Text our AI at 929 218 4455">text</a> our own AI on a real U.S. mobile number. Voice runs over SIP, two-way SMS through our API.</span></div>
+    <ul class="io-uses">
+      <li><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M3 10v4m4-9v14m5-17v20m5-15v10m4-7v4"/></svg>Connect voice calls through SIP</li>
+      <li><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M5 4h14a2 2 0 0 1 2 2v10a2 2 0 0 1-2 2H9l-6 4V6a2 2 0 0 1 2-2Z M7 9h10M7 13h6"/></svg>Send and receive texts through an API</li>
+      <li><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M6 2h8l5 5v13a2 2 0 0 1-2 2H7a2 2 0 0 1-2-2V4a2 2 0 0 1 1-2Z"/><rect x="9" y="10" width="6" height="8" rx="1"/></svg>Add an eSIM on compatible devices</li>
+    </ul>
+  </div>
+
+  <aside id="ioquote">
+    <h2>Get bulk pricing</h2>
+    <p>Tell us how many lines you need, then choose a time for a 30-minute pricing call.</p>
+    <iframe id="ioform" title="Request bulk pricing" src={FORM}></iframe>
+    <script is:inline>
+      // Hand the ad's campaign tags to IO's form, so IO's HighLevel records
+      // which partner ad a lead came from. Only these keys, and only when the
+      // visit carries one: otherwise the frame loads untouched.
+      (() => {
+        const q = new URLSearchParams(location.search);
+        const keys = ['utm_source', 'utm_medium', 'utm_campaign', 'utm_content', 'utm_term', 'utm_id', 'gclid', 'fbclid'];
+        const f = document.getElementById('ioform');
+        const u = new URL(f.src);
+        let changed = false;
+        for (const k of keys) { const v = q.get(k); if (v) { u.searchParams.set(k, v.slice(0, 200)); changed = true; } }
+        if (changed) f.src = u.href;
+      })();
+    </script>
+    <noscript><p>The pricing form needs JavaScript. <a href={FORM}>Open the form</a>.</p></noscript>
+  </aside>
+</div>
+
+<footer aria-label="IO Simplicity policies">
+  <a href="https://go.iosimplicity.com/bulk-privacy" target="_blank" rel="noopener">Privacy Policy</a>
+  <a href="https://go.iosimplicity.com/bulk-terms" target="_blank" rel="noopener">Terms</a>
+  <span>IO Simplicity, powered by Spenza</span>
+</footer>
+</main></section>
+</body>
+</html>
