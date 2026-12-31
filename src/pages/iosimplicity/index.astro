@@ -74,6 +74,21 @@ body{color:#fafafa;font:16px/1.52 "Public Sans",Arial,sans-serif;overflow-x:clip
 #iob #ioquote h2{font:750 28px/1.13 Archivo,Arial,sans-serif;letter-spacing:-.025em;color:#17171e;margin:0 28px 8px}
 #iob #ioquote p{font:400 15px/1.5 "Public Sans",Arial,sans-serif;margin:0 28px;color:#464753}
 #ioquote iframe{width:100%;height:866px;border:0;display:block;background:none}
+/* IO's form is a cross-origin HighLevel iframe, so no stylesheet here can
+   reach its crimson button. #io-orange repaints it instead: a colour matrix
+   solved so IO's crimson #bd1045 comes out as Spenza orange #fc4400 while
+   every grey (text, borders, white) and IO's blue #155eef stay exactly as
+   they are. Being linear, it carries the antialiased edges with the fills.
+   The engines differ in where they will apply it to another site's frame:
+   Chrome and Edge ignore a filter on the frame or its wrapper but honour a
+   backdrop filter laid over it; Safari is the reverse. So the layer is the
+   default and Safari, recognised by -webkit-backdrop-filter, gets the filter.
+   The layer takes no pointer events, so typing and clicks reach the form.
+   Re-solve the matrix if IO changes the form's colours in HighLevel. */
+.io-frame{position:relative}
+.io-frame::after{content:"";position:absolute;inset:0;pointer-events:none;backdrop-filter:url(#io-orange)}
+@supports (-webkit-backdrop-filter:none){.io-frame::after{content:none}.io-frame{filter:url(#io-orange)}}
+.io-filter{position:absolute;width:0;height:0;overflow:hidden}
 @container (max-width:490px){#ioquote iframe{height:994px}}
 @container (max-width:425px){#ioquote iframe{height:1070px}}
 @container (max-width:360px){#ioquote iframe{height:1130px}}
@@ -116,7 +131,8 @@ body{color:#fafafa;font:16px/1.52 "Public Sans",Arial,sans-serif;overflow-x:clip
   <aside id="ioquote">
     <h2>Get bulk pricing</h2>
     <p>Tell us how many lines you need, then choose a time for a 30-minute pricing call.</p>
-    <iframe id="ioform" title="Request bulk pricing" src={FORM}></iframe>
+    <svg class="io-filter" aria-hidden="true" focusable="false"><filter id="io-orange" color-interpolation-filters="sRGB"><feColorMatrix type="matrix" values="1.3155 -0.4743 0.1588 0 0  0.2604 0.6085 0.1311 0 0  -0.3455 0.5195 0.8260 0 0  0 0 0 1 0"/></filter></svg>
+    <div class="io-frame"><iframe id="ioform" title="Request bulk pricing" src={FORM}></iframe></div>
     <script is:inline>
       // Hand the ad's campaign tags to IO's form, so IO's HighLevel records
       // which partner ad a lead came from. Only these keys, and only when the
